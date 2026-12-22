@@ -21,7 +21,7 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 ## Fase 2 — Cargar (lo más importante)
 - [x] Migración: función `registrar_movimiento(p jsonb)` que inserta el movimiento y sus `movimiento_personas` en una transacción, valida que en compartidos las partes sumen el total, y crea personas/clientes nuevos si vienen por nombre.
 - [x] Migración: función `arqueo(p_cuenta, p_contado, p_fecha)` que crea el `ajuste` si hay diferencia y devuelve la diferencia.
-- [ ] Migración: función `editar_movimiento(p_id, p jsonb)` que reemplaza un movimiento y sus `movimiento_personas` en una transacción. (pasa a Fase 3)
+- [x] Migración: función `editar_movimiento(p_user, p_id, p jsonb)` que reemplaza un movimiento y sus `movimiento_personas` en una transacción (0005).
 - [x] Pantalla Cargar con todos los tipos (ver `diseno.md`), validación zod por tipo.
 - [x] Recordar última cuenta por tipo (localStorage).
 - [x] Toast con "Deshacer".
@@ -35,11 +35,11 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 - [ ] Casos de prueba con frases reales: varios movimientos en una frase, "ayer", persona nueva, dólares, montos en palabras ("cinco lucas", "mil quinientos").
 
 ## Fase 3 — Consultar
-- [ ] Movimientos: lista por día, filtros, editar y borrar.
-- [ ] Personas: saldos, historial, "Me devolvió" / "Le pagué".
-- [ ] Migración: `cobrar()` acepta un monto opcional para cuando la cuenta es de otra moneda que el cobro (hoy el trigger de moneda lo rechaza), y función `descobrar(p_cobro)`.
-- [ ] Freelance: cobros pendientes, "Cobrado" con `cobrar()` (y "Deshacer"), ranking por cliente.
-- [ ] Gastos fijos: estado del mes; al cargar un gasto, opción de elegir el gasto fijo.
+- [x] Movimientos: lista por día, filtros (mes, grupo, cuenta), editar y borrar.
+- [x] Personas: saldos, historial, "Me devolvió" / "Le pagué" (abren Cargar precargado).
+- [x] Migración: `cobrar()` acepta un monto opcional para cuando la cuenta es de otra moneda que el cobro (hoy el trigger de moneda lo rechaza), y función `descobrar(p_cobro)`.
+- [x] Freelance: cobros pendientes, "Cobrado" con `cobrar()` (y "Deshacer"), ranking por cliente.
+- [x] Gastos fijos: estado del mes; al cargar un gasto, opción de elegir el gasto fijo.
 
 ## Fase 4 — Resumen y meta
 - [ ] Resumen mensual con selector de mes y comparación.
@@ -52,6 +52,11 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 - [ ] Web Push: claves VAPID, migración `push_suscripciones` (con `user_id`), botón "Activar notificaciones" en Ajustes, handler `push`/`notificationclick` en el service worker.
 - [ ] Cron domingo 21:00 (hora Argentina = 00:00 UTC del lunes): push con el resumen semanal.
 - [ ] Cron diario: push si pasan 3 días sin cargar (máximo una cada 3 días), push de gasto fijo que vence mañana, y el 1° del mes push "Bajá tu backup".
+
+## Pendientes técnicos
+- [ ] Suspense por página para las "navegaciones instantáneas" de Next 16 (hoy hay un `loading.tsx` en `(app)`; el dev server sigue avisando "uncached data outside <Suspense>").
+- [ ] Protección contra doble envío si se corta la red al guardar (clave de idempotencia).
+- [ ] Gastos fijos sin moneda propia: hoy se muestran siempre en pesos.
 
 ## Ideas para después
 - Modo offline: encolar cargas sin conexión y sincronizar.

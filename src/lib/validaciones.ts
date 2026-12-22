@@ -59,8 +59,20 @@ export const esquemaMovimiento = z
 export type NuevoMovimiento = z.infer<typeof esquemaMovimiento>;
 export type TipoCarga = NuevoMovimiento["tipo"];
 
-export const esquemaArqueo = z.object({ cuenta_id: cuenta, contado: montoOCero, fecha });
+/** El arqueo es siempre a hoy: se compara con el saldo de ahora. */
+export const esquemaArqueo = z.object({ cuenta_id: cuenta, contado: montoOCero });
 export type Arqueo = z.infer<typeof esquemaArqueo>;
+
+export const esquemaCobro = z.object({
+  cliente: z.union([z.object({ id: id("Elegí un cliente.") }), z.object({ nombre })], "Elegí un cliente."),
+  trabajo: z.string().trim().min(1, "Contá qué trabajo fue.").max(200),
+  monto,
+  moneda: z.enum(["ARS", "USD"]),
+  fecha,
+});
+
+/** monto: solo si la cuenta es de otra moneda que el cobro (lo que entró, en la moneda de la cuenta). */
+export const esquemaCobrar = z.object({ cobro_id: z.uuid(), cuenta_id: cuenta, fecha, monto: monto.optional() });
 
 /** "2181.59" → 218159. Entero, para sumar plata sin floats. */
 export function centavos(v: string): number {

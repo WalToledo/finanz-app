@@ -15,8 +15,8 @@ const items = [
 
 export function BarraInferior() {
   const ruta = usePathname();
-  // En Cargar el botón Guardar ocupa este lugar, a mano con el pulgar.
-  if (ruta === "/cargar") return null;
+  // En Cargar y al editar un movimiento, el botón Guardar ocupa este lugar, a mano con el pulgar.
+  if (ruta === "/cargar" || ruta.startsWith("/movimientos/")) return null;
   return (
     <nav
       aria-label="Principal"

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Monto, type Tono } from "@/components/monto";
+import { ICONO_TIPO, NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
 import { ListaAgrupada, FilaLista } from "@/components/lista-agrupada";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Button } from "@/components/ui/button";
@@ -7,27 +8,6 @@ import { datosInicio, type DatosInicio } from "@/lib/consultas/inicio";
 import { formatearFecha, type Moneda } from "@/lib/formato";
 import { obtenerUsuario } from "@/lib/sesion";
 import { cargarDatosIniciales } from "./acciones";
-
-const SALE = new Set(["gasto", "gasto_compartido", "preste", "le_pague", "debo"]);
-const ENTRA = new Set(["ingreso", "me_devolvieron"]);
-const ICONO_TIPO: Record<string, string> = {
-  saldo_inicial: "🏁",
-  transferencia: "🔄",
-  preste: "🤝",
-  me_devolvieron: "🤝",
-  le_pague: "🤝",
-  debo: "🤝",
-  ajuste: "⚖️",
-};
-const NOMBRE_TIPO: Record<string, string> = {
-  saldo_inicial: "Saldo inicial",
-  transferencia: "Transferencia",
-  preste: "Presté",
-  me_devolvieron: "Me devolvieron",
-  le_pague: "Le pagué",
-  debo: "Debo",
-  ajuste: "Arqueo",
-};
 
 function hoyLargo() {
   const texto = new Intl.DateTimeFormat("es-AR", {
@@ -162,7 +142,7 @@ function Contenido({ d }: { d: DatosInicio }) {
           chevron
         />
         <FilaLista
-          href="/ajustes"
+          href="/fijos"
           icono="📌"
           color="var(--fijo)"
           titulo="Fijos pendientes"
@@ -185,18 +165,16 @@ function Contenido({ d }: { d: DatosInicio }) {
         ) : (
           <ListaAgrupada>
             {d.ultimos.map((m) => {
-              const sale = SALE.has(m.tipo);
-              const tono: Tono = sale ? "gasto" : ENTRA.has(m.tipo) ? "ingreso" : "neutro";
+              const { valor, tono } = montoVisible(m.tipo, m.monto);
               return (
                 <FilaLista
                   key={m.id}
+                  href={`/movimientos/${m.id}`}
                   icono={m.icono ?? ICONO_TIPO[m.tipo] ?? "•"}
                   color={m.color ?? undefined}
                   titulo={m.detalle ?? m.categoria ?? NOMBRE_TIPO[m.tipo] ?? m.tipo}
                   subtitulo={[m.cuenta, formatearFecha(m.fecha)].filter(Boolean).join(" · ")}
-                  trailing={
-                    <Monto valor={sale ? `-${m.monto}` : m.monto} moneda={m.moneda} tono={tono} tamano="sm" />
-                  }
+                  trailing={<Monto valor={valor} moneda={m.moneda} tono={tono} tamano="sm" />}
                 />
               );
             })}

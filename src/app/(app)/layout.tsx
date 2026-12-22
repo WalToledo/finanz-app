@@ -26,7 +26,10 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <ConSesion>{children}</ConSesion>
         </Suspense>
       </main>
-      <BarraInferior />
+      {/* En rutas con [id] el pathname solo se sabe al pedirla: sin Suspense bloquea el prerender. */}
+      <Suspense fallback={null}>
+        <BarraInferior />
+      </Suspense>
     </div>
   );
 }

@@ -12,37 +12,48 @@ import { Monto } from "@/components/monto";
 import { Button } from "@/components/ui/button";
 import type { Catalogos } from "@/lib/consultas/catalogos";
 import { formatearMonto, type Moneda } from "@/lib/formato";
-import { aDecimal, centavos, deCentavos, esquemaArqueo, esquemaMovimiento, repartir, type TipoCarga } from "@/lib/validaciones";
+import { aDecimal, centavos, deCentavos, esquemaArqueo, esquemaMovimiento, repartir } from "@/lib/validaciones";
 import { cn } from "@/lib/utils";
-import { deshacer, hacerArqueo, registrar } from "./acciones";
-import { TIPOS, type TipoUI } from "./tipos";
+import { deshacer, editar, hacerArqueo, registrar } from "./acciones";
+import { TIPOS, aTexto as decimalATexto, type Inicial, type PersonaSel, type TipoUI } from "./tipos";
 
-
-
-type PersonaSel = { id?: string; nombre: string };
 const UNA_PERSONA = new Set<TipoUI>(["preste", "me_devolvieron", "debo", "le_pague"]);
 const claveCuenta = (t: TipoUI) => `finanzas:cuenta:${t}`;
 /** Centavos → texto como lo escribe el usuario ("1500" / "1500,5"). */
-const aTexto = (c: number) => deCentavos(c).replace(/\.00$/, "").replace(".", ",");
+const aTexto = (c: number) => decimalATexto(deCentavos(c));
 const valido = (texto: string) => /^\d{1,12}(,\d{1,2})?$/.test(texto);
 
-export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoInicial: TipoUI; hoy: string }) {
+export function FormularioCarga({
+  c,
+  inicial,
+  hoy,
+  edicion,
+}: {
+  c: Catalogos;
+  inicial: Inicial;
+  hoy: string;
+  /** Si viene, el formulario edita ese movimiento en vez de cargar uno nuevo. */
+  edicion?: { id: string; volverA: string };
+}) {
   const router = useRouter();
-  const [tipo, setTipo] = useState<TipoUI>(tipoInicial);
-  const [monto, setMonto] = useState("");
-  const [cuentaId, setCuentaId] = useState<string | null>(c.cuentas[0]?.id ?? null);
-  const [destinoId, setDestinoId] = useState<string | null>(null);
-  const [montoDestino, setMontoDestino] = useState("");
-  const [categoriaId, setCategoriaId] = useState<string | null>(null);
-  const [fijoId, setFijoId] = useState<string | null>(null);
-  const [personas, setPersonas] = useState<PersonaSel[]>([]);
-  const [miParte, setMiParte] = useState<string | null>(null); // null = parte igual a la de cada uno
-  const [partes, setPartes] = useState<string[] | null>(null); // null = repartido en partes iguales
-  const [moneda, setMoneda] = useState<Moneda>("ARS");
-  const [cliente, setCliente] = useState("");
-  const [fecha, setFecha] = useState(hoy);
-  const [detalle, setDetalle] = useState("");
+  const [tipo, setTipo] = useState<TipoUI>(inicial.tipo);
+  const [monto, setMonto] = useState(inicial.monto ?? "");
+  const [cuentaId, setCuentaId] = useState<string | null>(inicial.cuentaId ?? c.cuentas[0]?.id ?? null);
+  const [destinoId, setDestinoId] = useState<string | null>(inicial.destinoId ?? null);
+  const [montoDestino, setMontoDestino] = useState(inicial.montoDestino ?? "");
+  const [categoriaId, setCategoriaId] = useState<string | null>(inicial.categoriaId ?? null);
+  const [fijoId, setFijoId] = useState<string | null>(inicial.fijoId ?? null);
+  const [personas, setPersonas] = useState<PersonaSel[]>(inicial.personas ?? []);
+  const [miParte, setMiParte] = useState<string | null>(inicial.miParte ?? null); // null = parte igual a la de cada uno
+  const [partes, setPartes] = useState<string[] | null>(inicial.partes ?? null); // null = repartido en partes iguales
+  const [moneda, setMoneda] = useState<Moneda>(inicial.moneda ?? "ARS");
+  const [cliente, setCliente] = useState(inicial.cliente ?? "");
+  const [fecha, setFecha] = useState(inicial.fecha ?? hoy);
+  const [detalle, setDetalle] = useState(inicial.detalle ?? "");
   const [enviando, setEnviando] = useState(false);
+  const [borrando, setBorrando] = useState(false);
+  // La cuenta que vino precargada (edición, gasto fijo) no se pisa con la última usada.
+  const [cuentaElegida, setCuentaElegida] = useState(!!inicial.cuentaId);
 
   const cuenta = c.cuentas.find((x) => x.id === cuentaId);
   const destino = c.cuentas.find((x) => x.id === destinoId);
@@ -55,10 +66,11 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
 
   // Última cuenta usada para este tipo (se lee después de montar: localStorage no existe en el servidor).
   useEffect(() => {
+    if (cuentaElegida) return;
     const guardada = localStorage.getItem(claveCuenta(tipo));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sincroniza con localStorage, que solo existe en el cliente
     if (guardada && c.cuentas.some((x) => x.id === guardada)) setCuentaId(guardada);
-  }, [tipo, c.cuentas]);
+  }, [tipo, c.cuentas, cuentaElegida]);
 
   function cambiarTipo(t: TipoUI) {
     setTipo(t);
@@ -75,7 +87,10 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
     setFijoId(id);
     if (!f) return;
     if (f.monto_aprox) setMonto(aTexto(centavos(f.monto_aprox)));
-    if (f.cuenta_id) setCuentaId(f.cuenta_id);
+    if (f.cuenta_id) {
+      setCuentaId(f.cuenta_id);
+      setCuentaElegida(true);
+    }
     if (f.categoria_id) setCategoriaId(f.categoria_id);
   }
 
@@ -127,7 +142,7 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
       case "debo":
         return { ...base, moneda, categoria_id: categoriaId, persona: personas[0] && ref(personas[0]) };
       case "arqueo":
-        return { cuenta_id: cuentaId, contado: aDecimal(monto || "x"), fecha };
+        return { cuenta_id: cuentaId, contado: aDecimal(monto || "x") };
       default:
         return { ...base, cuenta_id: cuentaId, persona: personas[0] && ref(personas[0]) };
     }
@@ -146,6 +161,13 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
       if (!r.ok) return void toast.error(r.error);
       toast(Number(r.dato) === 0 ? "Coincide, no hay nada que ajustar ✅" : `Arqueo guardado: ajuste de ${formatearMonto(r.dato, monedaActual)}`);
       return router.push("/");
+    }
+    if (edicion) {
+      const r = await editar(edicion.id, datos);
+      setEnviando(false);
+      if (!r.ok) return void toast.error(r.error);
+      toast("Guardado ✅");
+      return router.push(edicion.volverA);
     }
     const r = await registrar(datos);
     setEnviando(false);
@@ -166,19 +188,30 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
     router.push("/");
   }
 
+  async function borrar() {
+    if (!edicion || borrando) return;
+    if (!confirm("¿Borrar este movimiento? No se puede deshacer.")) return;
+    setBorrando(true);
+    const r = await deshacer(edicion.id);
+    setBorrando(false);
+    if (!r.ok) return void toast.error(r.error);
+    toast("Listo, lo borré.");
+    router.push(edicion.volverA);
+  }
+
   const offsetTeclado = useOffsetTeclado();
 
   return (
     <div className="space-y-6 pb-24">
       <header className="flex items-center justify-between">
-        <h1 className="titulo text-marca">Cargar</h1>
-        <Link href="/" aria-label="Cerrar" className="presionable -mr-2 grid size-11 place-items-center rounded-full text-muted-foreground">
+        <h1 className="titulo text-marca">{edicion ? "Editar" : "Cargar"}</h1>
+        <Link href={edicion?.volverA ?? "/"} aria-label="Cerrar" className="presionable -mr-2 grid size-11 place-items-center rounded-full text-muted-foreground">
           <X className="size-6" />
         </Link>
       </header>
 
       <div role="radiogroup" aria-label="Tipo de movimiento" className="grid grid-cols-3 gap-2">
-        {TIPOS.map((t) => (
+        {TIPOS.filter((t) => !edicion || t.tipo !== "arqueo").map((t) => (
           <button
             key={t.tipo}
             type="button"
@@ -222,7 +255,10 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
         <Campo titulo={tipo === "transferencia" ? "Desde" : tipo === "arqueo" ? "Qué cuenta contaste" : "Cuenta"}>
           <FilaChips>
             {c.cuentas.map((x) => (
-              <Chip key={x.id} seleccionado={cuentaId === x.id} emoji={x.icono ?? undefined} onClick={() => setCuentaId(x.id)}>
+              <Chip key={x.id} seleccionado={cuentaId === x.id} emoji={x.icono ?? undefined} onClick={() => {
+                  setCuentaId(x.id);
+                  setCuentaElegida(true);
+                }}>
                 {x.nombre}
               </Chip>
             ))}
@@ -342,6 +378,7 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
         </Campo>
       )}
 
+      {tipo !== "arqueo" && (
       <div className="grid grid-cols-[auto_1fr] gap-3">
         <label className="space-y-1.5">
           <span className="etiqueta block px-1">Fecha</span>
@@ -353,7 +390,6 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
             className="h-12 rounded-[var(--radius-boton)] border border-border bg-card px-3 text-base outline-none focus:border-primary"
           />
         </label>
-        {tipo !== "arqueo" && (
           <label className="space-y-1.5">
             <span className="etiqueta block px-1">Detalle</span>
             <input
@@ -365,8 +401,14 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
               className="h-12 w-full rounded-[var(--radius-boton)] border border-border bg-card px-4 text-base outline-none focus:border-primary"
             />
           </label>
-        )}
       </div>
+      )}
+
+      {edicion && (
+        <Button type="button" variant="ghost" className="h-12 w-full text-base text-gasto" disabled={borrando} onClick={borrar}>
+          {borrando ? "Borrando…" : "Borrar movimiento"}
+        </Button>
+      )}
 
       <div
         className="material pb-seguro fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-[var(--barra)] backdrop-blur-xl backdrop-saturate-150"
@@ -379,7 +421,7 @@ export function FormularioCarga({ c, tipoInicial, hoy }: { c: Catalogos; tipoIni
             </p>
           )}
           <Button type="button" size="lg" className="h-12 w-full text-base" disabled={!listo || enviando} onClick={guardar}>
-            {enviando ? "Guardando…" : tipo === "arqueo" ? "Guardar arqueo" : "Guardar"}
+            {enviando ? "Guardando…" : tipo === "arqueo" ? "Guardar arqueo" : edicion ? "Guardar cambios" : "Guardar"}
           </Button>
         </div>
       </div>
