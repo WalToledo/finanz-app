@@ -219,12 +219,24 @@ export interface VGastosPorCategoria {
   user_id: string | null;
 }
 
+export interface VIngresosPorFuente {
+  categoria_id: string | null;
+  color: string | null;
+  icono: string | null;
+  mes: string | null;
+  moneda: Moneda | null;
+  nombre: string | null;
+  total: Numeric | null;
+  user_id: string | null;
+}
+
 export interface VMeta {
   activa: boolean | null;
   ahorrado: Numeric | null;
   ahorro_planeado: Numeric | null;
   en_ritmo: boolean | null;
   falta: Numeric | null;
+  fecha_estimada: string | null;
   fecha_limite: string | null;
   id: string | null;
   meses_restantes: number | null;
@@ -233,8 +245,23 @@ export interface VMeta {
   nombre: string | null;
   objetivo: Numeric | null;
   progreso: Numeric | null;
+  proyeccion_plan: Numeric | null;
   ritmo_real: Numeric | null;
   user_id: string | null;
+}
+
+export interface VResumenComparado {
+  gastos: Numeric | null;
+  gastos_ant: Numeric | null;
+  ingresos: Numeric | null;
+  ingresos_ant: Numeric | null;
+  mes: string | null;
+  moneda: Moneda | null;
+  resultado: Numeric | null;
+  tasa_ahorro: Numeric | null;
+  user_id: string | null;
+  var_gastos: Numeric | null;
+  var_ingresos: Numeric | null;
 }
 
 export interface VResumenMensual {
@@ -277,7 +304,9 @@ export interface DB {
   v_gastos: VGastos;
   v_gastos_fijos_mes: VGastosFijosMes;
   v_gastos_por_categoria: VGastosPorCategoria;
+  v_ingresos_por_fuente: VIngresosPorFuente;
   v_meta: VMeta;
+  v_resumen_comparado: VResumenComparado;
   v_resumen_mensual: VResumenMensual;
   v_saldos: VSaldos;
   verification: Verification;

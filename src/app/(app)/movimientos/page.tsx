@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { Monto } from "@/components/monto";
 import { cuentasFiltro, GRUPOS, listarMovimientos, type FilaMovimiento, type Grupo } from "@/lib/consultas/movimientos";
-import { hoyAR } from "@/lib/fecha";
+import { SelectorMes } from "@/components/selector-mes";
+import { hoyAR, mesDeQuery, moverMes } from "@/lib/fecha";
 import { formatearFecha } from "@/lib/formato";
 import { ICONO_TIPO, NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
 import { obtenerUsuario } from "@/lib/sesion";
@@ -14,18 +14,6 @@ export const metadata = { title: "Movimientos · Finanzas" };
 
 const NOMBRE_GRUPO: Record<Grupo, string> = { gastos: "Gastos", ingresos: "Ingresos", personas: "Personas", cuentas: "Cuentas" };
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-function moverMes(mes: string, delta: number) {
-  const [a, m] = mes.split("-").map(Number);
-  const d = new Date(Date.UTC(a, m - 1 + delta, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
-function nombreMes(mes: string) {
-  const [a, m] = mes.split("-").map(Number);
-  const t = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(a, m - 1, 15)));
-  return t.charAt(0).toUpperCase() + t.slice(1);
-}
 
 function nombreDia(fecha: string, hoy: string) {
   if (fecha === hoy) return "Hoy";
@@ -40,8 +28,7 @@ export default async function MovimientosPage({ searchParams }: PageProps<"/movi
   const [usuario, q] = await Promise.all([obtenerUsuario(), searchParams]);
   const hoy = hoyAR();
   const esteMes = hoy.slice(0, 7);
-  const mesQ = uno(q.mes);
-  const mes = mesQ && /^\d{4}-(0[1-9]|1[0-2])$/.test(mesQ) && mesQ <= esteMes ? mesQ : esteMes;
+  const mes = mesDeQuery(q.mes);
   const grupoQ = uno(q.grupo);
   const grupo = grupoQ && grupoQ in GRUPOS ? (grupoQ as Grupo) : undefined;
   const cuentas = await cuentasFiltro(usuario.id);
@@ -69,19 +56,11 @@ export default async function MovimientosPage({ searchParams }: PageProps<"/movi
         <h1 className="titulo text-marca">Movimientos</h1>
       </header>
 
-      <nav aria-label="Mes" className="flex items-center justify-between rounded-[var(--radius-boton)] bg-card px-1">
-        <Link href={url({ mes: moverMes(mes, -1) })} aria-label="Mes anterior" className="presionable grid size-11 place-items-center text-primary">
-          <ChevronLeft className="size-5" />
-        </Link>
-        <span className="text-[15px] font-medium">{nombreMes(mes)}</span>
-        {mes < esteMes ? (
-          <Link href={url({ mes: moverMes(mes, 1) })} aria-label="Mes siguiente" className="presionable grid size-11 place-items-center text-primary">
-            <ChevronRight className="size-5" />
-          </Link>
-        ) : (
-          <span className="size-11" />
-        )}
-      </nav>
+      <SelectorMes
+        mes={mes}
+        anterior={url({ mes: moverMes(mes, -1) })}
+        siguiente={mes < esteMes ? url({ mes: moverMes(mes, 1) }) : undefined}
+      />
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         <Filtro href={url({ grupo: null, cuenta: null })} activo={!grupo && !cuenta}>

@@ -82,45 +82,56 @@ function Contenido({ d }: { d: DatosInicio }) {
         </div>
       </section>
 
-      <ListaAgrupada titulo="Este mes">
-        {d.mes.length === 0 ? (
-          <li>
-            <EstadoVacio emoji="🌱" texto="Todavía no cargaste nada este mes." accion="Cargar" href="/cargar" />
-          </li>
-        ) : (
-          <>
-            {d.mes.map((m) => (
-              <li key={m.moneda} className="px-4 pt-3 pb-2">
-                <div className="flex items-baseline justify-between">
-                  <span className="etiqueta">Gastaste</span>
-                  <span className="etiqueta">Entró</span>
-                </div>
-                <div className="flex items-baseline justify-between">
-                  <Monto valor={m.gastos ?? "0"} moneda={m.moneda as Moneda} tono="gasto" tamano="lg" />
-                  <Monto valor={m.ingresos ?? "0"} moneda={m.moneda as Moneda} tono="ingreso" tamano="md" />
-                </div>
-              </li>
-            ))}
-            {d.categorias.map((c) => (
-              <FilaLista
-                key={c.categoria_id}
-                icono={c.icono}
-                color={c.color ?? undefined}
-                titulo={c.nombre}
-                subtitulo={
-                  <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted">
-                    <span
-                      className="block h-full rounded-full"
-                      style={{ width: `${c.pct}%`, background: c.color ?? "var(--muted-foreground)" }}
-                    />
-                  </span>
-                }
-                trailing={<Monto valor={c.total ?? "0"} moneda="ARS" tamano="sm" />}
-              />
-            ))}
-          </>
-        )}
-      </ListaAgrupada>
+      <section>
+        <div className="mb-2 flex items-baseline justify-between px-4">
+          <h2 className="etiqueta">Este mes</h2>
+          <Link href="/resumen" className="text-[13px] font-medium text-primary">
+            Ver resumen
+          </Link>
+        </div>
+        <ListaAgrupada>
+          {d.mes.length === 0 ? (
+            <li>
+              <EstadoVacio emoji="🌱" texto="Todavía no cargaste nada este mes." accion="Cargar" href="/cargar" />
+            </li>
+          ) : (
+            <>
+              {d.mes.map((m) => (
+                <li key={m.moneda} className="px-4 pt-3 pb-2">
+                  <div className="flex items-baseline justify-between">
+                    <span className="etiqueta">Gastaste</span>
+                    <span className="etiqueta">Entró</span>
+                  </div>
+                  <div className="flex items-baseline justify-between">
+                    <Monto valor={m.gastos ?? "0"} moneda={m.moneda as Moneda} tono="gasto" tamano="lg" />
+                    <Monto valor={m.ingresos ?? "0"} moneda={m.moneda as Moneda} tono="ingreso" tamano="md" />
+                  </div>
+                </li>
+              ))}
+              {d.categorias.map((c) => (
+                <FilaLista
+                  key={c.categoria_id}
+                  icono={c.icono}
+                  color={c.color ?? undefined}
+                  titulo={c.nombre}
+                  subtitulo={
+                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted">
+                      <span
+                        className="block h-full rounded-full"
+                        style={{
+                          width: `${c.pct}%`,
+                          background: c.color ?? "var(--muted-foreground)",
+                        }}
+                      />
+                    </span>
+                  }
+                  trailing={<Monto valor={c.total ?? "0"} moneda="ARS" tamano="sm" />}
+                />
+              ))}
+            </>
+          )}
+        </ListaAgrupada>
+      </section>
 
       {d.meta && <Meta meta={d.meta} />}
 
@@ -194,7 +205,10 @@ function Meta({ meta }: { meta: NonNullable<DatosInicio["meta"]> }) {
         <h2 className="titulo">Meta</h2>
         {meta.fecha_limite && <span className="etiqueta">{formatearFecha(meta.fecha_limite)}</span>}
       </div>
-      <div className="rounded-[var(--radius-lista)] bg-card p-4">
+      <Link
+        href="/meta"
+        className="block rounded-[var(--radius-lista)] bg-card p-4 transition-colors active:bg-muted/70"
+      >
         <div className="flex items-baseline gap-1.5">
           <Monto valor={meta.ahorrado ?? "0"} moneda={moneda} tono="meta" tamano="lg" />
           <span className="etiqueta">
@@ -220,13 +234,14 @@ function Meta({ meta }: { meta: NonNullable<DatosInicio["meta"]> }) {
             </span>
           )}
         </p>
-      </div>
+      </Link>
     </section>
   );
 }
 
 function Montos({ filas, tono }: { filas: { moneda: Moneda | null; total: string }[]; tono: Tono }) {
-  if (filas.length === 0) return <Monto valor="0" moneda="ARS" tono="neutro" tamano="sm" className="text-muted-foreground" />;
+  if (filas.length === 0)
+    return <Monto valor="0" moneda="ARS" tono="neutro" tamano="sm" className="text-muted-foreground" />;
   return (
     <span className="flex flex-col items-end">
       {filas.map((f) => (

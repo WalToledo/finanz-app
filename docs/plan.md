@@ -42,9 +42,9 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 - [x] Gastos fijos: estado del mes; al cargar un gasto, opción de elegir el gasto fijo.
 
 ## Fase 4 — Resumen y meta
-- [ ] Resumen mensual con selector de mes y comparación.
-- [ ] Gráficos: gastos por categoría, últimos 12 meses.
-- [ ] Pantalla Meta con proyección.
+- [x] Resumen mensual con selector de mes y comparación (`/resumen`, vistas `v_resumen_comparado` y `v_ingresos_por_fuente`).
+- [x] Gráficos: gastos por categoría (dona) y últimos 12 meses (`evolucion_mensual`).
+- [x] Pantalla Meta con proyección (`/meta`, `serie_meta` y columnas nuevas de `v_meta`).
 
 ## Fase 5 — App y notificaciones
 - [ ] PWA: manifest, íconos (apple-touch-icon), service worker, pantalla completa, safe areas. Probar "Agregar a inicio" en el iPhone.
