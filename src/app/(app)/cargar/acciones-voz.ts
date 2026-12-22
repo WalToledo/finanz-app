@@ -6,17 +6,19 @@ import { aError, refrescar, type Resultado } from "@/lib/acciones";
 import { aBorradores, type Borrador } from "@/lib/borradores";
 import { catalogos } from "@/lib/consultas/catalogos";
 import { hoyAR } from "@/lib/fecha";
-import { interpretar, MAX_AUDIO, vozDisponible } from "@/lib/gemini";
+import { interpretar, MAX_AUDIO, MAX_IMAGEN, vozDisponible } from "@/lib/gemini";
 import { obtenerUsuario } from "@/lib/sesion";
 import { esquemaMovimiento } from "@/lib/validaciones";
 
 const TIPOS_AUDIO = /^audio\/(mp4|m4a|x-m4a|aac|webm|ogg|mpeg|wav)(;.*)?$/;
+const TIPOS_IMAGEN = /^image\/(jpeg|png|webp|heic|heif)$/;
 
-/** Audio (FormData "audio") o texto (FormData "texto") → borradores para confirmar. Nunca guarda. */
+/** Audio ("audio"), captura ("imagen") o texto ("texto") del FormData → borradores para confirmar. Nunca guarda. */
 export async function interpretarCarga(form: FormData): Promise<Resultado<{ transcripcion: string; borradores: Borrador[] }>> {
   if (!vozDisponible()) return { ok: false, error: "La carga por voz no está configurada." };
   const { id: userId } = await obtenerUsuario();
   const audio = form.get("audio");
+  const imagen = form.get("imagen");
   const texto = String(form.get("texto") ?? "").trim().slice(0, 1000);
   let entrada: Parameters<typeof interpretar>[0];
   if (audio instanceof File && audio.size > 0) {
@@ -24,6 +26,10 @@ export async function interpretarCarga(form: FormData): Promise<Resultado<{ tran
     const tipo = audio.type.split(";")[0];
     if (!TIPOS_AUDIO.test(audio.type)) return { ok: false, error: "No reconozco ese formato de audio." };
     entrada = { audio: { datos: Buffer.from(await audio.arrayBuffer()), tipo } };
+  } else if (imagen instanceof File && imagen.size > 0) {
+    if (imagen.size > MAX_IMAGEN) return { ok: false, error: "La imagen es muy pesada." };
+    if (!TIPOS_IMAGEN.test(imagen.type)) return { ok: false, error: "No reconozco ese formato de imagen." };
+    entrada = { imagen: { datos: Buffer.from(await imagen.arrayBuffer()), tipo: imagen.type } };
   } else if (texto) {
     entrada = { texto };
   } else {
@@ -45,7 +51,7 @@ export async function interpretarCarga(form: FormData): Promise<Resultado<{ tran
     return { ok: true, dato: { transcripcion: salida.transcripcion, borradores: aBorradores(salida, c, hoy) } };
   } catch (e) {
     console.error("voz", e);
-    return { ok: false, error: "No pude entenderlo. Probá de nuevo o escribilo." };
+    return { ok: false, error: entrada.imagen ? "No pude leer la captura. Probá con otra o escribilo." : "No pude entenderlo. Probá de nuevo o escribilo." };
   }
 }
 

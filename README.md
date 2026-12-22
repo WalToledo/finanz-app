@@ -21,6 +21,7 @@
 |---|---|
 | ➕ **Cargar en menos de 10 segundos** | 9 tipos de movimiento: gasto, compartido (con reparto editable), ingreso, transferencia (también compra/venta de dólares), presté, me devolvieron, debo, le pagué y arqueo de efectivo. Toast con "Deshacer". |
 | 🎙️ **Cargar hablando** | Mantenés apretado, decís "le presté mil a Nico y gasté cinco lucas en el súper" y aparecen los borradores para confirmar. Nunca guarda solo. (Gemini; se activa con `GEMINI_API_KEY`.) |
+| 📷 **Cargar con una captura** | Subís el comprobante o la captura de movimientos de Mercado Pago y te propone los movimientos para confirmar. (Gemini.) |
 | 🏠 **Inicio** | Plata en pesos y en dólares, cuentas, el mes, la meta y lo pendiente. |
 | 📊 **Resumen** | Mes contra el anterior, gastos por categoría, ingresos por fuente, tasa de ahorro y últimos 12 meses. |
 | 🎯 **Meta** | Progreso, cuánto necesitás por mes y la proyección con tu plan y con tu ritmo real. |
@@ -38,7 +39,7 @@ iPhone (PWA) ──► Next.js en Vercel ──► Neon Postgres (tablas + vista
                   │  Server Actions
                   │  Better Auth ──► Google OAuth (solo entra ALLOWED_EMAIL)
                   │  /api/cron/*  ◄── Vercel Schedules
-                  │  Gemini (carga por voz)
+                  │  Gemini (voz y capturas)
                   └──► Web Push (VAPID) ──► PWA en el iPhone
 ```
 
@@ -73,7 +74,7 @@ Los datos iniciales (cuentas, categorías, personas, saldos y meta) los carga `s
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ALLOWED_EMAIL` | Login con Google, solo para un mail |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push |
 | `CRON_SECRET` | Protege `/api/cron/*` |
-| `GEMINI_API_KEY` (y opcional `GEMINI_MODEL`) | Carga por voz |
+| `GEMINI_API_KEY` (y opcional `GEMINI_MODEL`) | Carga por voz y por captura |
 
 ## Tests
 

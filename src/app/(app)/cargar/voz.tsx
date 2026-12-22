@@ -4,7 +4,7 @@ import { Emoji } from "@/components/emoji";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Microphone, X } from "@phosphor-icons/react";
+import { Camera, Microphone, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import type { Borrador } from "@/lib/borradores";
 import type { Catalogos } from "@/lib/consultas/catalogos";
@@ -20,7 +20,7 @@ const MAX_BYTES = 900 * 1024;
 type Item = Borrador & { clave: string };
 type Estado = "quieto" | "escuchando" | "entendiendo";
 
-/** Cargar con 🎙️: graba (mantener apretado) o escribe, y muestra lo que entendió para confirmar. Nunca guarda solo. */
+/** Cargar con 🎙️ o 📷: graba (mantener apretado), sube una captura o escribe, y muestra lo que entendió para confirmar. Nunca guarda solo. */
 export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inicial; hoy: string }) {
   const router = useRouter();
   const [estado, setEstado] = useState<Estado>("quieto");
@@ -43,8 +43,18 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
       return;
     }
     setTranscripcion(r.dato.transcripcion);
-    setTexto(r.dato.transcripcion);
+    if (!form.has("imagen")) setTexto(r.dato.transcripcion);
     setItems(r.dato.borradores.map((b) => ({ ...b, clave: crypto.randomUUID() })));
+  }
+
+  async function subirCaptura(archivo: File | undefined) {
+    if (!archivo || estado !== "quieto") return;
+    setEstado("entendiendo");
+    const imagen = await achicar(archivo).catch(() => null);
+    if (!imagen || imagen.size > MAX_BYTES) return void (setEstado("quieto"), toast.error("No pude abrir esa imagen."));
+    const form = new FormData();
+    form.set("imagen", new File([imagen], "captura.jpg", { type: "image/jpeg" }));
+    void enviar(form);
   }
 
   async function empezar() {
@@ -191,6 +201,19 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
           <Microphone aria-hidden className="size-5" />
           {estado === "escuchando" ? `Escuchando… ${segundos}s` : estado === "entendiendo" ? "Entendiendo…" : "Mantené para hablar"}
         </button>
+        <label aria-label="Subir captura o comprobante" className="presionable grid h-12 cursor-pointer place-items-center rounded-[var(--radius-boton)] border border-border bg-card px-4 has-disabled:opacity-50">
+          <Camera aria-hidden className="size-6" />
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            disabled={estado !== "quieto"}
+            onChange={(e) => {
+              void subirCaptura(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
         <button type="button" onClick={() => setEscribiendo((v) => !v)} aria-label="Escribir en vez de hablar" className="presionable h-12 rounded-[var(--radius-boton)] border border-border bg-card px-4 text-[15px] font-medium">
           <Emoji e="✍️" tamano={22} />
         </button>
@@ -222,6 +245,18 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
       <FormularioCarga c={c} inicial={inicial} hoy={hoy} />
     </>
   );
+}
+
+/** Captura → JPEG de hasta 2000 px de lado: una de iPhone pasa de ~3 MB a unos 400 KB y entra en la Server Action. */
+async function achicar(archivo: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(archivo);
+  const escala = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+  const lienzo = document.createElement("canvas");
+  lienzo.width = Math.round(bitmap.width * escala);
+  lienzo.height = Math.round(bitmap.height * escala);
+  lienzo.getContext("2d")!.drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+  bitmap.close();
+  return new Promise((ok, mal) => lienzo.toBlob((b) => (b ? ok(b) : mal(new Error("toBlob"))), "image/jpeg", 0.8));
 }
 
 /** "Presté · $ 1.000 · Mercado Pago · Nico" */

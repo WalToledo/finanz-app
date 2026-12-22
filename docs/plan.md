@@ -28,7 +28,8 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 
 ## Fase 2b — Cargar por voz
 - [ ] Confirmar términos vigentes del plan gratis de la API de Gemini (uso de datos) y elegir modelo; crear la API key en Google AI Studio y cargarla en `.env.local` y Vercel (solo servidor).
-- [x] Server Action `interpretarCarga(audio | texto)`: manda a Gemini el audio o el texto + cuentas, categorías y personas del usuario, pide salida estructurada (lista de movimientos) y la valida con los esquemas zod de Cargar. Límite de duración/tamaño del audio.
+- [x] Capturas: botón 📷 en Cargar para subir un comprobante o la lista de movimientos de Mercado Pago/banco; Gemini lee la imagen y salen los mismos borradores para confirmar.
+- [x] Server Action `interpretarCarga(audio | imagen | texto)`: manda a Gemini el audio o el texto + cuentas, categorías y personas del usuario, pide salida estructurada (lista de movimientos) y la valida con los esquemas zod de Cargar. Límite de duración/tamaño del audio.
 - [x] Botón 🎙️ en Cargar: grabar con `MediaRecorder` (mantener apretado), estados escuchando / entendiendo / error.
 - [ ] Walter: probar en el iPhone como PWA (permiso de micrófono).
 - [x] Pantalla de confirmación: borradores editables, descartar, campos dudosos en ámbar, "Guardar todo" con `registrar_movimiento` (todo o nada) y toast con "Deshacer".

@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { esquemaSalidaVoz, type SalidaVoz } from "@/lib/borradores";
 
-// Server Actions aceptan hasta 1 MB por defecto: el audio se corta antes (unos 30 s en el iPhone).
+// Server Actions aceptan hasta 1 MB por defecto: el audio se corta antes (unos 30 s en el iPhone)
+// y las capturas se achican en el celular antes de mandarlas.
 export const MAX_AUDIO = 900 * 1024;
+export const MAX_IMAGEN = 900 * 1024;
 const MODELO = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
 
 // Sin "$schema": la API acepta el subconjunto de JSON Schema de la respuesta.
@@ -11,6 +13,7 @@ delete esquemaJson.$schema;
 
 export const vozDisponible = () => Boolean(process.env.GEMINI_API_KEY);
 
+type Archivo = { datos: Buffer; tipo: string };
 type Contexto = { hoy: string; cuentas: string[]; categoriasGasto: string[]; fuentesIngreso: string[]; personas: string[]; clientes: string[] };
 
 function instrucciones(c: Contexto) {
@@ -25,16 +28,23 @@ Usá SOLO estos nombres exactos (o null si no encaja ninguno, y anotalo en dudas
 - Personas conocidas: ${c.personas.join(", ") || "(ninguna)"}  (si nombra a alguien nuevo, usá el nombre que dijo)
 - Clientes: ${c.clientes.join(", ") || "(ninguno)"}
 Si dice "dólares" y ninguna cuenta en dólares encaja, dejá cuenta en null. Si dice "efectivo" sin moneda, es la de pesos.
-No inventes datos: lo que no dijo va en null y en dudas.`;
+No inventes datos: lo que no dijo va en null y en dudas.
+Si llega una imagen, es una captura de un comprobante, ticket o de la lista de movimientos de una app (Mercado Pago, un banco):
+- Extraé cada movimiento que se vea, con su fecha (si no se ve, hoy), monto y a quién o de quién.
+- Pagos, compras y envíos de plata son gastos (o "preste" si es a una persona conocida y parece un préstamo); cobros y plata recibida son ingresos.
+- Si la captura es de Mercado Pago (o de un banco) y hay una cuenta con ese nombre, usala como cuenta.
+- Ignorá saldos, promociones, rendimientos chicos de la cuenta y movimientos rechazados o cancelados.
+- En "transcripcion" poné una línea corta de qué se ve (ej: "Comprobante de Mercado Pago: pago a Carrefour").`;
 }
 
-/** Manda el audio (o el texto) a Gemini y devuelve los movimientos que entendió, ya validados en forma. */
-export async function interpretar(entrada: { audio?: { datos: Buffer; tipo: string }; texto?: string }, c: Contexto): Promise<SalidaVoz> {
+/** Manda el audio, la captura o el texto a Gemini y devuelve los movimientos que entendió, ya validados en forma. */
+export async function interpretar(entrada: { audio?: Archivo; imagen?: Archivo; texto?: string }, c: Contexto): Promise<SalidaVoz> {
   const clave = process.env.GEMINI_API_KEY;
   if (!clave) throw new Error("Falta GEMINI_API_KEY.");
   const partes: object[] = [];
-  if (entrada.audio) partes.push({ inline_data: { mime_type: entrada.audio.tipo, data: entrada.audio.datos.toString("base64") } });
-  partes.push({ text: entrada.texto ? `El usuario escribió: ${entrada.texto}` : "Interpretá el audio." });
+  const archivo = entrada.audio ?? entrada.imagen;
+  if (archivo) partes.push({ inline_data: { mime_type: archivo.tipo, data: archivo.datos.toString("base64") } });
+  partes.push({ text: entrada.texto ? `El usuario escribió: ${entrada.texto}` : entrada.imagen ? "Interpretá la captura." : "Interpretá el audio." });
 
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
     method: "POST",
