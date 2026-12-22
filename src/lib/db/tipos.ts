@@ -223,11 +223,13 @@ export interface VMeta {
   activa: boolean | null;
   ahorrado: Numeric | null;
   ahorro_planeado: Numeric | null;
+  en_ritmo: boolean | null;
   falta: Numeric | null;
   fecha_limite: string | null;
   id: string | null;
   meses_restantes: number | null;
   moneda: Moneda | null;
+  necesario_mensual: Numeric | null;
   nombre: string | null;
   objetivo: Numeric | null;
   progreso: Numeric | null;

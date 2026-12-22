@@ -20,7 +20,8 @@ export const auth = betterAuth({
       create: {
         before: async (user) => {
           if (!mailPermitido(user.email)) {
-            throw new APIError("FORBIDDEN", { message: "Este mail no tiene acceso." });
+            // El code viaja como ?error= al volver a /login.
+            throw new APIError("FORBIDDEN", { code: "mail_sin_acceso", message: "Este mail no tiene acceso." });
           }
           return { data: user };
         },
