@@ -17,9 +17,13 @@ const TITULO: Record<Entidad, string> = {
   meta: "Meta",
 };
 
+// Rutas conocidas: así el título y la descripción salen en el <head> estático.
+export const generateStaticParams = () => Object.keys(TITULO).map((entidad) => ({ entidad }));
+
 export async function generateMetadata({ params }: PageProps<"/ajustes/[entidad]">) {
   const { entidad } = await params;
-  return { title: `${esEntidad(entidad) ? TITULO[entidad] : "Ajustes"} · Finanzas` };
+  const nombre = esEntidad(entidad) ? TITULO[entidad] : "Ajustes";
+  return { title: `${nombre} · Finanzas`, description: `${nombre}: crear, editar y archivar.` };
 }
 
 const MONEDAS = [

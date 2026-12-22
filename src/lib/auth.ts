@@ -9,6 +9,9 @@ const mailPermitido = (mail: string) =>
 export const auth = betterAuth({
   database: pool,
   advanced: { database: { generateId: "uuid" } },
+  // Sesión firmada en cookie: cada pantalla se ahorra ir a la base solo para saber quién sos.
+  // Un solo usuario: el costo (revocar tarda hasta 1 día en otros dispositivos) no importa.
+  session: { cookieCache: { enabled: true, maxAge: 24 * 60 * 60 } },
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
