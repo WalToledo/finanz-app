@@ -25,6 +25,7 @@ Celular (PWA) ──► Next.js en Vercel ──► Neon Postgres (tablas + vist
 | Gráficos | Recharts | Liviano y suficiente. |
 | PWA | `app/manifest.ts` + service worker (Serwist o similar) | Instalable, ícono, pantalla completa. |
 | Notificaciones | Web Push: Vercel Cron → route handler protegido con `CRON_SECRET` → `web-push` (VAPID) a las suscripciones guardadas en `push_suscripciones` | Las quiero en el iPhone, no por mail. iOS 16.4+ con la PWA agregada a inicio; el permiso se pide desde un botón (gesto del usuario). Si una suscripción da 404/410, se borra. |
+| Cargar por voz | Botón 🎙️ graba con `MediaRecorder` (audio corto) → Server Action → Gemini (plan gratis de la API, key de Google AI Studio) con el audio + mis cuentas, categorías y personas, y salida estructurada → borradores validados con los mismos esquemas zod de Cargar. Fallback: campo de texto (sirve el dictado del teclado del iPhone) → mismo camino, solo texto. | Cargar hablando es más rápido que tocar. Gemini entiende audio directo (sin paso de transcripción) y el volumen personal entra en el plan gratis. Antes de implementar: confirmar los términos vigentes del plan gratis (puede usar los datos para mejorar sus productos) y elegir el modelo. La key va solo en el servidor. |
 | Backups | Botón "Exportar CSV" en Ajustes + push mensual recordando bajarlo | El plan gratis no da backups para bajar; Neon tiene historial de restauración corto. |
 
 ## Estructura propuesta

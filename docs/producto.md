@@ -76,6 +76,16 @@ La moneda de un movimiento siempre es la de su cuenta.
 - Ingresos por fuente y moneda, gastos por categoría, resultado y tasa de ahorro en pesos, ahorro neto en dólares (`v_ahorro_usd_mensual`).
 - Comparación con el mes anterior y evolución de los últimos 12 meses. En valores nominales: no se ajusta por inflación.
 
+### Cargar por voz
+Para cargar todavía más rápido: aprieto 🎙️, digo lo que pasó y la app arma los movimientos.
+- Ejemplo: *"le presté mil pesos de Mercado Pago a Nico y gasté cinco mil en el súper con efectivo"* → dos movimientos: `preste` $ 1.000 · Mercado Pago · Nico, y `gasto` $ 5.000 · Comida / Súper · Efectivo ARS.
+- **Nunca guarda solo.** Muestra lo que entendió como borradores del formulario de Cargar; corrijo lo que haga falta y confirmo con "Guardar". Si el monto o la cuenta no quedan claros, el borrador lo marca para que lo complete.
+- Una frase puede traer varios movimientos; se confirman todos juntos (o se descarta alguno).
+- Usa mis cuentas, categorías y personas reales para elegir. Si nombro a alguien que no existe, propone crearlo (como el "+ Nueva" de la carga manual).
+- Fecha: hoy, salvo que diga otra ("ayer", "el viernes").
+- La moneda sale de la cuenta, como siempre. Si digo "dólares" y no hay cuenta en USD que encaje, el borrador queda para que elija.
+- Si no hay señal o falla, queda el texto transcripto (o el campo de texto) para cargar a mano.
+
 ## Notificaciones (push en el iPhone, no mail)
 Requieren la app agregada a inicio (iOS 16.4+) y activarlas desde Ajustes. Son textos cortos; tocarlas abre la pantalla que corresponde.
 - **Domingo 21:00:** "Esta semana gastaste $ X · te deben $ Y · faltan N fijos" → abre Resumen.

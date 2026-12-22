@@ -43,6 +43,7 @@
    - Personas: persona, cuenta (opcional en "Debo"), categoría (solo "Debo").
    - Arqueo: cuenta, cuánto contaste → muestra la diferencia antes de confirmar.
 4. Fecha (hoy, editable) y botón "Guardar".
+5. **Voz:** botón 🎙️ arriba, al lado del selector de tipo. Mantener apretado para grabar (con un pulso que muestra que está escuchando y el tiempo); al soltar, "Entendiendo…" y aparecen los borradores como tarjetas de confirmación ("Presté · $ 1.000 · Mercado Pago · Nico"), cada una editable con un toque (abre el formulario de su tipo ya completo) y con ✕ para descartarla. Abajo, "Guardar todo". Lo que no quedó claro se marca en ámbar. Si falla, mostrar el texto que se entendió y el campo para escribir.
 
 ### Movimientos
 Lista agrupada por día, con ícono de categoría, detalle, cuenta y monto con color por tipo. Filtros por mes, tipo, cuenta y categoría. Tocar abre el detalle para editar o borrar.

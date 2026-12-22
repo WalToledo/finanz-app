@@ -26,6 +26,14 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 - [ ] Recordar última cuenta por tipo (localStorage).
 - [ ] Toast con "Deshacer".
 
+## Fase 2b — Cargar por voz
+- [ ] Confirmar términos vigentes del plan gratis de la API de Gemini (uso de datos) y elegir modelo; crear la API key en Google AI Studio y cargarla en `.env.local` y Vercel (solo servidor).
+- [ ] Server Action `interpretarCarga(audio | texto)`: manda a Gemini el audio o el texto + cuentas, categorías y personas del usuario, pide salida estructurada (lista de movimientos) y la valida con los esquemas zod de Cargar. Límite de duración/tamaño del audio.
+- [ ] Botón 🎙️ en Cargar: grabar con `MediaRecorder` (mantener apretado), estados escuchando / entendiendo / error. Probar en el iPhone como PWA (permiso de micrófono).
+- [ ] Pantalla de confirmación: borradores editables, descartar, campos dudosos en ámbar, "Guardar todo" con `registrar_movimiento` (todo o nada) y toast con "Deshacer".
+- [ ] Fallback por texto (campo + dictado del teclado) por el mismo camino.
+- [ ] Casos de prueba con frases reales: varios movimientos en una frase, "ayer", persona nueva, dólares, montos en palabras ("cinco lucas", "mil quinientos").
+
 ## Fase 3 — Consultar
 - [ ] Movimientos: lista por día, filtros, editar y borrar.
 - [ ] Personas: saldos, historial, "Me devolvió" / "Le pagué".
