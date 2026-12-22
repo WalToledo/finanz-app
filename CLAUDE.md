@@ -2,6 +2,8 @@
 
 App web mobile-first (PWA) para registrar y entender mis finanzas personales: ingresos y gastos en pesos, ahorro en dólares, plata que me deben o debo, cobros freelance pendientes, gastos fijos y una meta de ahorro. La uso yo solo, todos los días, desde el celular.
 
+**Para retomar el trabajo, empezá por `docs/estado.md`** (dónde estamos, qué sigue y las reglas acordadas). Si Walter dice "seguí con lo que queda", seguí el orden de ese archivo.
+
 Antes de programar, leé:
 - `docs/producto.md`: qué hace la app y las reglas de negocio (tipos de movimiento, cómo se calcula cada cosa).
 - `docs/arquitectura.md`: stack, estructura de carpetas y decisiones técnicas.
