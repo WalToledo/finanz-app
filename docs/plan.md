@@ -9,13 +9,14 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 - [x] Migraciones en `db/migrations/` aplicadas con `npm run db:migrar`.
 - [x] Tipos generados con `npm run db:tipos`.
 - [x] Repo privado en GitHub + proyecto en Vercel conectado (variables de Neon cargadas).
-- [ ] Variables que faltan en Vercel: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ALLOWED_EMAIL`.
-- [ ] Cliente OAuth de Google (lo crea Walter en Google Cloud Console).
+- [x] Variables en Vercel: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ALLOWED_EMAIL`.
+- [x] Cliente OAuth de Google "Finanzas web" (proyecto `finanzas-518518`, modo prueba) con redirects de localhost y producción.
 
 ## Fase 1 — Login y Inicio
-- [ ] Pantalla de login con Google (Better Auth) y `proxy.ts` que manda a /login si no hay sesión. (Ya están: auth en el servidor, rechazo de mails distintos de `ALLOWED_EMAIL` y `sembrar()` automático en el primer login.)
-- [ ] Layout con barra inferior (Inicio, Movimientos, ➕, Personas, Más).
-- [ ] Inicio leyendo `v_saldos`, `v_resumen_mensual`, `v_meta`, `v_deudas`.
+- [x] Pantalla de login con Google (Better Auth) y `proxy.ts` que manda a /login si no hay sesión. Rechazo de mails distintos de `ALLOWED_EMAIL` y `sembrar()` automático en el primer login.
+- [x] Layout con barra inferior (Inicio, Movimientos, ➕, Personas, Más). Placeholders en las otras pestañas; "Salir" en Ajustes.
+- [x] Inicio leyendo `v_saldos`, `v_resumen_mensual`, `v_meta`, `v_deudas`, cobros, fijos y últimos movimientos.
+- [x] Deploy en producción: https://finanzas-theta-lyart.vercel.app (funciones en `gru1`, junto a la base).
 
 ## Fase 2 — Cargar (lo más importante)
 - [ ] Migración: función `registrar_movimiento(p jsonb)` que inserta el movimiento y sus `movimiento_personas` en una transacción, valida que en compartidos las partes sumen el total, y crea personas/clientes nuevos si vienen por nombre.
