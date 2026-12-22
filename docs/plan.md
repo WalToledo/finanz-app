@@ -19,12 +19,12 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 - [x] Deploy en producción: https://finanzas-theta-lyart.vercel.app (funciones en `gru1`, junto a la base).
 
 ## Fase 2 — Cargar (lo más importante)
-- [ ] Migración: función `registrar_movimiento(p jsonb)` que inserta el movimiento y sus `movimiento_personas` en una transacción, valida que en compartidos las partes sumen el total, y crea personas/clientes nuevos si vienen por nombre.
-- [ ] Migración: función `arqueo(p_cuenta, p_contado, p_fecha)` que crea el `ajuste` si hay diferencia y devuelve la diferencia.
-- [ ] Migración: función `editar_movimiento(p_id, p jsonb)` que reemplaza un movimiento y sus `movimiento_personas` en una transacción.
-- [ ] Pantalla Cargar con todos los tipos (ver `diseno.md`), validación zod por tipo.
-- [ ] Recordar última cuenta por tipo (localStorage).
-- [ ] Toast con "Deshacer".
+- [x] Migración: función `registrar_movimiento(p jsonb)` que inserta el movimiento y sus `movimiento_personas` en una transacción, valida que en compartidos las partes sumen el total, y crea personas/clientes nuevos si vienen por nombre.
+- [x] Migración: función `arqueo(p_cuenta, p_contado, p_fecha)` que crea el `ajuste` si hay diferencia y devuelve la diferencia.
+- [ ] Migración: función `editar_movimiento(p_id, p jsonb)` que reemplaza un movimiento y sus `movimiento_personas` en una transacción. (pasa a Fase 3)
+- [x] Pantalla Cargar con todos los tipos (ver `diseno.md`), validación zod por tipo.
+- [x] Recordar última cuenta por tipo (localStorage).
+- [x] Toast con "Deshacer".
 
 ## Fase 2b — Cargar por voz
 - [ ] Confirmar términos vigentes del plan gratis de la API de Gemini (uso de datos) y elegir modelo; crear la API key en Google AI Studio y cargarla en `.env.local` y Vercel (solo servidor).
