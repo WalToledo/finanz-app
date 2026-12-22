@@ -1,5 +1,6 @@
 "use client";
 
+import { Emoji } from "@/components/emoji";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -41,7 +42,7 @@ export function Cobros({ d, hoy }: { d: DatosFreelance; hoy: string }) {
 
       <ListaAgrupada titulo="Por cobrar">
         {pendientes.length === 0 ? (
-          <li className="cuerpo px-4 py-4 text-muted-foreground">No tenés cobros pendientes 🎉</li>
+          <li className="cuerpo px-4 py-4 text-muted-foreground">No tenés cobros pendientes <Emoji e="🎉" tamano={18} /></li>
         ) : (
           pendientes.map((c) => (
             <FilaLista

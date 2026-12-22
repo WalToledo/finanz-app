@@ -1,5 +1,6 @@
 "use client";
 
+import { conEmoji } from "@/components/emoji";
 import { cn } from "@/lib/utils";
 
 export function Chip({
@@ -22,7 +23,7 @@ export function Chip({
       )}
       {...props}
     >
-      {emoji && <span aria-hidden>{emoji}</span>}
+      {emoji && <span aria-hidden className="flex">{conEmoji(emoji, 18)}</span>}
       {children}
     </button>
   );

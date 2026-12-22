@@ -1,5 +1,6 @@
+import { conEmoji } from "@/components/emoji";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { CaretRight } from "@phosphor-icons/react/ssr";
 import { cn } from "@/lib/utils";
 
 /** Lista agrupada estilo iOS: un bloque, filas separadas por líneas finas. */
@@ -48,7 +49,7 @@ export function FilaLista({
           className="grid size-9 shrink-0 place-items-center rounded-[10px] text-lg"
           style={{ background: `color-mix(in srgb, ${color ?? "var(--muted-foreground)"} 15%, transparent)` }}
         >
-          {icono}
+          {conEmoji(icono, 22)}
         </span>
       )}
       {/* El separador arranca después del ícono, como en iOS */}
@@ -58,7 +59,7 @@ export function FilaLista({
           {subtitulo && <span className="etiqueta block truncate">{subtitulo}</span>}
         </span>
         {trailing}
-        {chevron && <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground/60" />}
+        {chevron && <CaretRight aria-hidden className="size-4 shrink-0 text-muted-foreground/60" />}
       </span>
     </>
   );

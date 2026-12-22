@@ -38,15 +38,15 @@ export function Monto({
   return (
     <span
       className={cn("inline-flex items-baseline whitespace-nowrap tabular-nums", tamanos[tamano], tonos[tono], className)}
-      aria-label={formatearMonto(valor, moneda)}
     >
-      <span aria-hidden className="mr-[0.18em] self-start pt-[0.12em] text-[max(0.55em,11px)] font-normal tracking-normal opacity-60">
+      <span className="sr-only">{formatearMonto(valor, moneda)}</span>
+      <span aria-hidden className="mr-[0.18em] self-start pt-[0.12em] text-[max(0.55em,11px)] font-normal tracking-normal">
         {signo}
         {prefijo}
       </span>
       <span aria-hidden>{entero}</span>
       {decimales && (
-        <span aria-hidden className="text-[max(0.6em,11px)] font-medium opacity-70">
+        <span aria-hidden className="text-[max(0.6em,11px)] font-medium">
           ,{decimales}
         </span>
       )}

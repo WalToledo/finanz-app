@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft } from "@phosphor-icons/react/ssr";
 import { db } from "@/lib/db";
 import { formatearFecha, formatearMonto, type Moneda } from "@/lib/formato";
 import { obtenerUsuario } from "@/lib/sesion";
@@ -170,7 +170,7 @@ async function CatalogoPage({ params }: PageProps<"/ajustes/[entidad]">) {
     <div className="space-y-5">
       <header className="flex items-center gap-1">
         <Link href="/ajustes" aria-label="Volver a Más" className="presionable -ml-3 grid size-11 place-items-center text-primary">
-          <ChevronLeft className="size-6" />
+          <CaretLeft className="size-6" />
         </Link>
         <h1 className="titulo text-marca">{TITULO[entidad]}</h1>
       </header>

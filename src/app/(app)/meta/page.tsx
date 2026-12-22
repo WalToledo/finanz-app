@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/emoji";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { GraficoMeta } from "@/components/graficos";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
@@ -58,7 +59,7 @@ async function MetaPage() {
         >
           <div className="h-full rounded-full bg-meta" style={{ width: `${Math.max(pct, 1)}%` }} />
         </div>
-        <p className="mt-2.5 text-[15px]">{meta.en_ritmo ? "✅ Vas en ritmo" : "⚠️ Atrasado"}</p>
+        <p className="mt-2.5 text-[15px]"><Emoji e={meta.en_ritmo ? "✅" : "⚠️"} tamano={18} /> {meta.en_ritmo ? "Vas en ritmo" : "Atrasado"}</p>
       </section>
 
       {serie.length > 1 && (

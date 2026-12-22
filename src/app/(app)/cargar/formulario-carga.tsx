@@ -1,10 +1,11 @@
 "use client";
 
+import { Emoji } from "@/components/emoji";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { X } from "lucide-react";
+import { X } from "@phosphor-icons/react";
 import { CampoMonto } from "@/components/campo-monto";
 import { Chip } from "@/components/chip";
 import { GrillaCategorias } from "@/components/grilla-categorias";
@@ -236,7 +237,7 @@ export function FormularioCarga({
               tipo === t.tipo ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
             )}
           >
-            <span aria-hidden className="text-xl leading-none">{t.emoji}</span>
+            <Emoji e={t.emoji} tamano={24} />
             {t.nombre}
           </button>
         ))}

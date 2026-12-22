@@ -16,7 +16,7 @@
 ## Qué sigue (todo depende de Walter)
 
 1. **Variables en Vercel:** cargar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` y `CRON_SECRET` (están en `.env.local`, generadas el 22/12) y redeployar. Sin eso, el push y los crons no andan en producción (el cron responde 401).
-2. **En el iPhone:** Agregar a inicio, abrir desde el ícono, Más → Activar notificaciones → "Mandar una de prueba". Revisar en el dashboard de Vercel → Schedules que estén `push-semanal` y `push-diario`.
+2. **En el iPhone:** Agregar a inicio, abrir desde el ícono, Menú → Activar notificaciones → "Mandar una de prueba". Revisar en el dashboard de Vercel → Schedules que estén `push-semanal` y `push-diario`.
 3. **Voz (2b):** Walter confirma los términos del plan gratis de Gemini (puede usar los datos para entrenar), crea la key en Google AI Studio y la carga como `GEMINI_API_KEY` (opcional `GEMINI_MODEL`, default `gemini-3.8-flash`). Después: probar frases reales (ver `docs/plan.md`) y el micrófono en la PWA.
 
 Al terminar cada cambio: `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`, revisar en 390px, marcar `docs/plan.md`, commit en español y `git push` (Vercel deploya `main` a producción solo).

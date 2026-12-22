@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/emoji";
 import Link from "next/link";
 import { Monto, type Tono } from "@/components/monto";
 import { ICONO_TIPO, NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
@@ -42,9 +43,7 @@ async function InicioPage() {
 function SinDatos() {
   return (
     <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lista)] bg-card px-6 py-10 text-center">
-      <span aria-hidden className="text-4xl">
-        🌱
-      </span>
+      <Emoji e="🌱" tamano={48} />
       <p className="cuerpo max-w-[26ch] text-muted-foreground">Todavía no tenés cuentas cargadas.</p>
       <form action={cargarDatosIniciales}>
         <Button type="submit" className="presionable h-11 rounded-[var(--radius-boton)] px-5 text-[15px]">
@@ -75,7 +74,7 @@ function Contenido({ d }: { d: DatosInicio }) {
           {d.cuentas.map((c) => (
             <div key={c.cuenta_id} className="shrink-0 rounded-[var(--radius-boton)] bg-card px-3.5 py-2.5">
               <p className="etiqueta">
-                {c.icono} {c.nombre}
+                {c.icono && <Emoji e={c.icono} tamano={16} />} {c.nombre}
               </p>
               <Monto valor={c.saldo ?? "0"} moneda={c.moneda as Moneda} tamano="sm" />
             </div>
@@ -227,7 +226,7 @@ function Meta({ meta }: { meta: NonNullable<DatosInicio["meta"]> }) {
           <div className="h-full rounded-full bg-meta" style={{ width: `${Math.max(pct, 1)}%` }} />
         </div>
         <p className="mt-2.5 text-[15px]">
-          {meta.en_ritmo ? "✅ Vas en ritmo" : "⚠️ Atrasado"}
+          <Emoji e={meta.en_ritmo ? "✅" : "⚠️"} tamano={16} /> {meta.en_ritmo ? "Vas en ritmo" : "Atrasado"}
           {meta.necesario_mensual && (
             <span className="text-muted-foreground">
               {" · necesitás "}

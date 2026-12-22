@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { CircleNotch } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
@@ -25,7 +25,7 @@ export function BotonGoogle() {
       disabled={cargando}
       className="presionable h-14 w-full rounded-[var(--radius-boton)] text-[17px] font-semibold"
     >
-      {cargando ? <Loader2 aria-hidden className="size-5 animate-spin" /> : <LogoGoogle />}
+      {cargando ? <CircleNotch aria-hidden className="size-5 animate-spin" /> : <LogoGoogle />}
       {cargando ? "Abriendo Google…" : "Entrar con Google"}
     </Button>
   );

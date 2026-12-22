@@ -1,6 +1,7 @@
+import { Emoji } from "@/components/emoji";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { X } from "lucide-react";
+import { X } from "@phosphor-icons/react/ssr";
 import { Monto } from "@/components/monto";
 import { catalogos } from "@/lib/consultas/catalogos";
 import { detalleMovimiento, type DetalleMovimiento } from "@/lib/consultas/movimientos";
@@ -70,7 +71,7 @@ async function MovimientoPage({ params }: PageProps<"/movimientos/[id]">) {
     <>
       {m.cobro_id && (
         <p className="etiqueta mb-4 rounded-[var(--radius-boton)] bg-card px-4 py-3">
-          🧑‍💻 Este ingreso viene de un cobro. Para deshacerlo, andá a <Link href="/freelance" className="text-primary">Freelance</Link>.
+          <Emoji e="🧑‍💻" tamano={18} /> Este ingreso viene de un cobro. Para deshacerlo, andá a <Link href="/freelance" className="text-primary">Freelance</Link>.
         </p>
       )}
       <FormularioCarga c={c} inicial={aInicial(m)} hoy={hoyAR()} edicion={{ id: m.id, volverA: "/movimientos" }} />

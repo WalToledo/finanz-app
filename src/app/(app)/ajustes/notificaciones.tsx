@@ -1,5 +1,6 @@
 "use client";
 
+import { Emoji } from "@/components/emoji";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ListaAgrupada } from "@/components/lista-agrupada";
@@ -89,7 +90,7 @@ export function Notificaciones() {
       {estado === "apagadas" && (
         <li className="border-t border-border">
           <button type="button" onClick={activar} disabled={ocupado} className={`${boton} text-primary`}>
-            🔔 Activar notificaciones
+            <Emoji e="🔔" tamano={18} className="mr-1.5" />Activar notificaciones
           </button>
         </li>
       )}

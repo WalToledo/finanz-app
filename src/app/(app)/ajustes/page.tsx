@@ -1,13 +1,14 @@
+import { Emoji } from "@/components/emoji";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { BotonSalir } from "./boton-salir";
 import { Notificaciones } from "./notificaciones";
 
-export const metadata = { title: "Más · Finanzas" };
+export const metadata = { title: "Menú · Finanzas" };
 
 export default function AjustesPage() {
   return (
     <div className="space-y-6">
-      <h1 className="titulo text-marca">Más</h1>
+      <h1 className="titulo text-marca">Menú</h1>
       <ListaAgrupada>
         <FilaLista href="/resumen" icono="📊" color="var(--marca)" titulo="Resumen" subtitulo="El mes, por categoría y los últimos 12" chevron />
         <FilaLista href="/meta" icono="🎯" color="var(--meta)" titulo="Meta" subtitulo="Progreso y proyección" chevron />
@@ -31,12 +32,12 @@ export default function AjustesPage() {
         {/* Links comunes (no <Link>): son descargas, no páginas. */}
         <li>
           <a href="/api/exportar?que=movimientos" download className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-primary">
-            ⬇️ Bajar movimientos (CSV)
+            <Emoji e="⬇️" tamano={18} /> Bajar movimientos (CSV)
           </a>
         </li>
         <li className="border-t border-border">
           <a href="/api/exportar?que=cobros" download className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-primary">
-            ⬇️ Bajar cobros freelance (CSV)
+            <Emoji e="⬇️" tamano={18} /> Bajar cobros freelance (CSV)
           </a>
         </li>
       </ListaAgrupada>

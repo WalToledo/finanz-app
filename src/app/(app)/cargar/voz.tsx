@@ -1,9 +1,10 @@
 "use client";
 
+import { Emoji } from "@/components/emoji";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Mic, X } from "lucide-react";
+import { Microphone, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import type { Borrador } from "@/lib/borradores";
 import type { Catalogos } from "@/lib/consultas/catalogos";
@@ -187,11 +188,11 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
             estado === "escuchando" ? "animate-pulse border-gasto bg-gasto text-white" : "border-border bg-card",
           )}
         >
-          <Mic aria-hidden className="size-5" />
+          <Microphone aria-hidden className="size-5" />
           {estado === "escuchando" ? `Escuchando… ${segundos}s` : estado === "entendiendo" ? "Entendiendo…" : "Mantené para hablar"}
         </button>
-        <button type="button" onClick={() => setEscribiendo((v) => !v)} className="presionable h-12 rounded-[var(--radius-boton)] border border-border bg-card px-4 text-[15px] font-medium">
-          ✍️
+        <button type="button" onClick={() => setEscribiendo((v) => !v)} aria-label="Escribir en vez de hablar" className="presionable h-12 rounded-[var(--radius-boton)] border border-border bg-card px-4 text-[15px] font-medium">
+          <Emoji e="✍️" tamano={22} />
         </button>
       </div>
       {escribiendo && (

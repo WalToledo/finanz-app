@@ -1,6 +1,7 @@
+import { Emoji } from "@/components/emoji";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeft } from "@phosphor-icons/react/ssr";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { Monto } from "@/components/monto";
 import { Button } from "@/components/ui/button";
@@ -26,14 +27,14 @@ async function PersonaPage({ params }: PageProps<"/personas/[id]">) {
     <div className="space-y-6">
       <header>
         <Link href="/personas" className="-ml-1 inline-flex min-h-11 items-center text-[15px] text-primary">
-          <ChevronLeft className="size-5" /> Personas
+          <CaretLeft className="size-5" /> Personas
         </Link>
         <h1 className="titulo text-marca">{p.nombre}</h1>
       </header>
 
       <section className="space-y-3 rounded-[var(--radius-lista)] bg-card p-4">
         {pendientes.length === 0 ? (
-          <p className="cuerpo">Están a mano ✅</p>
+          <p className="cuerpo">Están a mano <Emoji e="✅" tamano={18} /></p>
         ) : (
           pendientes.map((s) => {
             const teDebe = Number(s.saldo) > 0;
