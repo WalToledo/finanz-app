@@ -1,0 +1,49 @@
+# Plan de desarrollo
+
+Marcar con [x] lo que se termina. Cada fase deja algo usable.
+
+## Fase 0 — Setup
+- [ ] Crear proyecto Supabase (región São Paulo, la más cercana). Activar provider Google en Authentication.
+- [x] Crear el proyecto Next.js (TypeScript, Tailwind, App Router, `src/`, ESLint). Ojo: `create-next-app` no acepta una carpeta con archivos; crearlo en una carpeta temporal y mover el contenido acá, sin pisar `CLAUDE.md`, `docs/`, `supabase/`, `.env.example` ni `.gitignore` (mergear el `.gitignore`).
+- [x] Instalar shadcn/ui, `@supabase/ssr`, `@supabase/supabase-js`, zod, react-hook-form, lucide-react, recharts.
+- [ ] `supabase link` y `supabase db push` para aplicar `supabase/migrations/`.
+- [ ] Generar `database.types.ts`.
+- [ ] Repo en GitHub + proyecto en Vercel con las variables de entorno.
+
+## Fase 1 — Login y Inicio
+- [ ] Login con Google; middleware que protege todo y rechaza mails distintos de `ALLOWED_EMAIL`.
+- [ ] Primer login → correr `select sembrar('<mi user id>')` (o un botón en Ajustes que lo haga si no hay cuentas).
+- [ ] Layout con barra inferior (Inicio, Movimientos, ➕, Personas, Más).
+- [ ] Inicio leyendo `v_saldos`, `v_resumen_mensual`, `v_meta`, `v_deudas`.
+
+## Fase 2 — Cargar (lo más importante)
+- [ ] Migración: función `registrar_movimiento(p jsonb)` que inserta el movimiento y sus `movimiento_personas` en una transacción, valida que en compartidos las partes sumen el total, y crea personas/clientes nuevos si vienen por nombre.
+- [ ] Migración: función `arqueo(p_cuenta, p_contado, p_fecha)` que crea el `ajuste` si hay diferencia y devuelve la diferencia.
+- [ ] Migración: función `editar_movimiento(p_id, p jsonb)` que reemplaza un movimiento y sus `movimiento_personas` en una transacción.
+- [ ] Pantalla Cargar con todos los tipos (ver `diseno.md`), validación zod por tipo.
+- [ ] Recordar última cuenta por tipo (localStorage).
+- [ ] Toast con "Deshacer".
+
+## Fase 3 — Consultar
+- [ ] Movimientos: lista por día, filtros, editar y borrar.
+- [ ] Personas: saldos, historial, "Me devolvió" / "Le pagué".
+- [ ] Migración: `cobrar()` acepta un monto opcional para cuando la cuenta es de otra moneda que el cobro (hoy el trigger de moneda lo rechaza), y función `descobrar(p_cobro)`.
+- [ ] Freelance: cobros pendientes, "Cobrado" con `cobrar()` (y "Deshacer"), ranking por cliente.
+- [ ] Gastos fijos: estado del mes; al cargar un gasto, opción de elegir el gasto fijo.
+
+## Fase 4 — Resumen y meta
+- [ ] Resumen mensual con selector de mes y comparación.
+- [ ] Gráficos: gastos por categoría, últimos 12 meses.
+- [ ] Pantalla Meta con proyección.
+
+## Fase 5 — App y notificaciones
+- [ ] PWA: manifest, íconos (apple-touch-icon), service worker, pantalla completa, safe areas. Probar "Agregar a inicio" en el iPhone.
+- [ ] Ajustes: CRUD de cuentas, categorías, personas, clientes, gastos fijos y meta. Exportar CSV.
+- [ ] Web Push: claves VAPID, migración `push_suscripciones` (con RLS), botón "Activar notificaciones" en Ajustes, handler `push`/`notificationclick` en el service worker.
+- [ ] Cron domingo 21:00 (hora Argentina = 00:00 UTC del lunes): push con el resumen semanal.
+- [ ] Cron diario: push si pasan 3 días sin cargar (máximo una cada 3 días), push de gasto fijo que vence mañana, y el 1° del mes push "Bajá tu backup".
+
+## Ideas para después
+- Modo offline: encolar cargas sin conexión y sincronizar.
+- Cotización del dólar automática para ver patrimonio total.
+- Adjuntar foto del ticket.
