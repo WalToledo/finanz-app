@@ -1,7 +1,7 @@
 -- =====================================================================
--- 💰 Finanzas — esquema para Supabase (Postgres)
--- Se aplica con `supabase db push` (o pegándolo en Supabase → SQL Editor).
--- Cada tabla tiene user_id + RLS: solo vos ves y tocás tus datos.
+-- 💰 Finanzas — esquema (Postgres en Neon)
+-- Se aplica con `npm run db:migrar`.
+-- Cada tabla tiene user_id: toda consulta de la app filtra por el usuario de la sesión.
 -- =====================================================================
 
 create extension if not exists pgcrypto;
@@ -28,7 +28,7 @@ create type estado_cobro as enum ('pendiente', 'cobrado');
 -- ---------------------------------------------------------------- CATÁLOGOS
 create table cuentas (
   id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null default auth.uid(),
+  user_id    uuid not null references "user"(id) on delete cascade,
   nombre     text not null,
   moneda     moneda not null,
   icono      text,
@@ -40,7 +40,7 @@ create table cuentas (
 
 create table categorias (
   id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null default auth.uid(),
+  user_id    uuid not null references "user"(id) on delete cascade,
   nombre     text not null,
   tipo       tipo_categoria not null,
   icono      text,
@@ -52,7 +52,7 @@ create table categorias (
 
 create table personas (
   id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null default auth.uid(),
+  user_id    uuid not null references "user"(id) on delete cascade,
   nombre     text not null,
   activa     boolean not null default true,
   unique (user_id, nombre)
@@ -60,14 +60,14 @@ create table personas (
 
 create table clientes (
   id         uuid primary key default gen_random_uuid(),
-  user_id    uuid not null default auth.uid(),
+  user_id    uuid not null references "user"(id) on delete cascade,
   nombre     text not null,
   unique (user_id, nombre)
 );
 
 create table gastos_fijos (
   id            uuid primary key default gen_random_uuid(),
-  user_id       uuid not null default auth.uid(),
+  user_id       uuid not null references "user"(id) on delete cascade,
   nombre        text not null,
   monto_aprox   numeric(14,2),
   dia_pago      int check (dia_pago between 1 and 31),
@@ -79,7 +79,7 @@ create table gastos_fijos (
 -- ---------------------------------------------------------------- MOVIMIENTOS
 create table movimientos (
   id                 uuid primary key default gen_random_uuid(),
-  user_id            uuid not null default auth.uid(),
+  user_id            uuid not null references "user"(id) on delete cascade,
   fecha              date not null default current_date,
   tipo               tipo_movimiento not null,
   monto              numeric(14,2) not null,         -- lo que se movió (en compartido: el total)
@@ -110,7 +110,7 @@ create table movimientos (
 create table movimiento_personas (
   movimiento_id uuid not null references movimientos(id) on delete cascade,
   persona_id    uuid not null references personas(id),
-  user_id       uuid not null default auth.uid(),
+  user_id       uuid not null references "user"(id) on delete cascade,
   monto         numeric(14,2) not null check (monto > 0),
   primary key (movimiento_id, persona_id)
 );
@@ -135,7 +135,7 @@ create trigger movimientos_moneda before insert or update on movimientos
 -- ---------------------------------------------------------------- COBROS Y META
 create table cobros (
   id                     uuid primary key default gen_random_uuid(),
-  user_id                uuid not null default auth.uid(),
+  user_id                uuid not null references "user"(id) on delete cascade,
   fecha                  date not null default current_date,
   cliente_id             uuid not null references clientes(id),
   trabajo                text not null,
@@ -147,7 +147,7 @@ create table cobros (
 
 create table metas (
   id               uuid primary key default gen_random_uuid(),
-  user_id          uuid not null default auth.uid(),
+  user_id          uuid not null references "user"(id) on delete cascade,
   nombre           text not null,
   objetivo         numeric(14,2) not null,
   moneda           moneda not null default 'USD',
@@ -176,10 +176,10 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------- VISTAS
--- security_invoker: las vistas respetan el RLS de quien consulta.
+-- Las vistas traen user_id: filtrá siempre por el de la sesión.
 
 -- Efecto de cada movimiento en cada cuenta (una fila por cuenta afectada)
-create view v_asientos with (security_invoker = true) as
+create view v_asientos as
 select m.user_id, m.id as movimiento_id, m.fecha, m.cuenta_id,
        case
          when m.tipo in ('ingreso', 'me_devolvieron', 'saldo_inicial', 'ajuste') then m.monto
@@ -191,7 +191,7 @@ union all
 select m.user_id, m.id, m.fecha, m.cuenta_destino_id, coalesce(m.monto_destino, m.monto)
 from movimientos m where m.tipo = 'transferencia';
 
-create view v_saldos with (security_invoker = true) as
+create view v_saldos as
 select c.user_id, c.id as cuenta_id, c.nombre, c.moneda, c.icono, c.orden,
        coalesce(sum(a.importe), 0)::numeric(14,2) as saldo
 from cuentas c
@@ -200,14 +200,14 @@ where c.activa
 group by c.id;
 
 -- Gasto "real" para estadísticas: tu parte en compartidos, y 'debo' cuenta como gasto.
-create view v_gastos with (security_invoker = true) as
+create view v_gastos as
 select m.user_id, m.id as movimiento_id, m.fecha, date_trunc('month', m.fecha)::date as mes,
        m.moneda, m.categoria_id,
        case when m.tipo = 'gasto_compartido' then m.mi_parte else m.monto end as importe
 from movimientos m
 where m.tipo in ('gasto', 'gasto_compartido', 'debo');
 
-create view v_resumen_mensual with (security_invoker = true) as
+create view v_resumen_mensual as
 with ing as (
   select user_id, date_trunc('month', fecha)::date as mes, moneda, sum(monto) as total
   from movimientos where tipo = 'ingreso' group by 1, 2, 3
@@ -226,14 +226,14 @@ from base b
 left join ing i using (user_id, mes, moneda)
 left join gas g using (user_id, mes, moneda);
 
-create view v_gastos_por_categoria with (security_invoker = true) as
+create view v_gastos_por_categoria as
 select g.user_id, g.mes, g.moneda, c.id as categoria_id, c.nombre, c.icono, c.color,
        sum(g.importe)::numeric(14,2) as total
 from v_gastos g join categorias c on c.id = g.categoria_id
 group by g.user_id, g.mes, g.moneda, c.id;
 
 -- Variación neta de tus dólares por mes (sin saldo inicial): lo que de verdad ahorraste.
-create view v_ahorro_usd_mensual with (security_invoker = true) as
+create view v_ahorro_usd_mensual as
 select a.user_id, date_trunc('month', a.fecha)::date as mes, sum(a.importe)::numeric(14,2) as ahorro
 from v_asientos a
 join cuentas c on c.id = a.cuenta_id and c.moneda = 'USD'
@@ -241,7 +241,7 @@ join movimientos m on m.id = a.movimiento_id and m.tipo <> 'saldo_inicial'
 group by 1, 2;
 
 -- Deudas: positivo = te debe, negativo = le debés.
-create view v_deudas with (security_invoker = true) as
+create view v_deudas as
 select p.user_id, p.id as persona_id, p.nombre, m.moneda,
        sum(case
              when m.tipo in ('gasto_compartido', 'preste') then mp.monto
@@ -254,7 +254,7 @@ join movimiento_personas mp on mp.persona_id = p.id
 join movimientos m on m.id = mp.movimiento_id
 group by p.user_id, p.id, m.moneda;
 
-create view v_gastos_fijos_mes with (security_invoker = true) as
+create view v_gastos_fijos_mes as
 select f.user_id, f.id, f.nombre, f.monto_aprox, f.dia_pago,
        exists (select 1 from movimientos m
                where m.gasto_fijo_id = f.id
@@ -267,7 +267,7 @@ select f.user_id, f.id, f.nombre, f.monto_aprox, f.dia_pago,
        end as estado
 from gastos_fijos f where f.activo;
 
-create view v_meta with (security_invoker = true) as
+create view v_meta as
 with ahorrado as (
   select user_id, moneda, sum(saldo) as total from v_saldos group by 1, 2
 ), ritmo as (
@@ -286,16 +286,3 @@ from metas mt
 left join ahorrado a on a.user_id = mt.user_id and a.moneda = mt.moneda
 left join ritmo r on r.user_id = mt.user_id
 where mt.activa;
-
--- ---------------------------------------------------------------- RLS
-do $$
-declare t text;
-begin
-  foreach t in array array['cuentas','categorias','personas','clientes','gastos_fijos',
-                           'movimientos','movimiento_personas','cobros','metas']
-  loop
-    execute format('alter table %I enable row level security', t);
-    execute format('create policy "solo el dueño" on %I for all
-                    using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
-  end loop;
-end $$;

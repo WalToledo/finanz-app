@@ -1,9 +1,5 @@
--- =====================================================================
--- 💰 Datos iniciales (tus cuentas, categorías, personas, saldos y meta)
--- 1) Entrá una vez a la app con Google para que exista tu usuario.
--- 2) Copiá tu User UID de Supabase → Authentication → Users.
--- 3) Corré este archivo y después:  select sembrar('TU-USER-UID');
--- =====================================================================
+-- Datos iniciales (cuentas, categorías, personas, saldos al 21/12/2026, iCloud y la meta).
+-- La app la corre sola en el primer login (hook de Better Auth): select sembrar(<user id>).
 
 create or replace function sembrar(p_user uuid) returns void language plpgsql as $$
 declare

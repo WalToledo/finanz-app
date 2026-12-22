@@ -31,7 +31,7 @@ Ya tengo una planilla de Google Sheets ("💰 Mis Finanzas") con esta misma lóg
 
 ## Decisiones ya tomadas
 - Stack: Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, desplegado en Vercel.
-- Supabase: Postgres + Auth con Google + RLS. Solo puede entrar mi mail (ALLOWED_EMAIL).
+- Base: Postgres en Neon + Better Auth con Google (reemplazó a Supabase, que no tenía cupo gratis). Solo puede entrar mi mail (ALLOWED_EMAIL).
 - La lógica de negocio vive en Postgres (vistas v_* y funciones). El frontend solo lee y muestra.
 - Las escrituras de más de una tabla van como funciones RPC, para que sean atómicas.
 - Notificaciones push al iPhone (PWA) con Vercel Cron: resumen semanal los domingos a las 21:00 (hora de Argentina) y recordatorio si pasan 3 días sin cargar. Sin mails.

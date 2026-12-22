@@ -3,16 +3,17 @@
 Marcar con [x] lo que se termina. Cada fase deja algo usable.
 
 ## Fase 0 — Setup
-- [ ] Crear proyecto Supabase (región São Paulo, la más cercana). Activar provider Google en Authentication.
+- [x] ~~Crear proyecto Supabase~~ → Base Neon `finanzas-db` (São Paulo, Free) creada desde Vercel Marketplace y conectada al proyecto.
 - [x] Crear el proyecto Next.js (TypeScript, Tailwind, App Router, `src/`, ESLint). Ojo: `create-next-app` no acepta una carpeta con archivos; crearlo en una carpeta temporal y mover el contenido acá, sin pisar `CLAUDE.md`, `docs/`, `supabase/`, `.env.example` ni `.gitignore` (mergear el `.gitignore`).
-- [x] Instalar shadcn/ui, `@supabase/ssr`, `@supabase/supabase-js`, zod, react-hook-form, lucide-react, recharts.
-- [ ] `supabase link` y `supabase db push` para aplicar `supabase/migrations/`.
-- [ ] Generar `database.types.ts`.
-- [ ] Repo en GitHub + proyecto en Vercel con las variables de entorno.
+- [x] Instalar shadcn/ui, better-auth, pg, Kysely, zod, react-hook-form, lucide-react, recharts.
+- [x] Migraciones en `db/migrations/` aplicadas con `npm run db:migrar`.
+- [x] Tipos generados con `npm run db:tipos`.
+- [x] Repo privado en GitHub + proyecto en Vercel conectado (variables de Neon cargadas).
+- [ ] Variables que faltan en Vercel: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ALLOWED_EMAIL`.
+- [ ] Cliente OAuth de Google (lo crea Walter en Google Cloud Console).
 
 ## Fase 1 — Login y Inicio
-- [ ] Login con Google; middleware que protege todo y rechaza mails distintos de `ALLOWED_EMAIL`.
-- [ ] Primer login → correr `select sembrar('<mi user id>')` (o un botón en Ajustes que lo haga si no hay cuentas).
+- [ ] Pantalla de login con Google (Better Auth) y `proxy.ts` que manda a /login si no hay sesión. (Ya están: auth en el servidor, rechazo de mails distintos de `ALLOWED_EMAIL` y `sembrar()` automático en el primer login.)
 - [ ] Layout con barra inferior (Inicio, Movimientos, ➕, Personas, Más).
 - [ ] Inicio leyendo `v_saldos`, `v_resumen_mensual`, `v_meta`, `v_deudas`.
 
@@ -39,7 +40,7 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 ## Fase 5 — App y notificaciones
 - [ ] PWA: manifest, íconos (apple-touch-icon), service worker, pantalla completa, safe areas. Probar "Agregar a inicio" en el iPhone.
 - [ ] Ajustes: CRUD de cuentas, categorías, personas, clientes, gastos fijos y meta. Exportar CSV.
-- [ ] Web Push: claves VAPID, migración `push_suscripciones` (con RLS), botón "Activar notificaciones" en Ajustes, handler `push`/`notificationclick` en el service worker.
+- [ ] Web Push: claves VAPID, migración `push_suscripciones` (con `user_id`), botón "Activar notificaciones" en Ajustes, handler `push`/`notificationclick` en el service worker.
 - [ ] Cron domingo 21:00 (hora Argentina = 00:00 UTC del lunes): push con el resumen semanal.
 - [ ] Cron diario: push si pasan 3 días sin cargar (máximo una cada 3 días), push de gasto fijo que vence mañana, y el 1° del mes push "Bajá tu backup".
 
