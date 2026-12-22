@@ -1,30 +1,29 @@
 # Estado del proyecto y cómo seguir
 
-Última actualización: 22/12/2026. Si Walter dice **"seguí con lo que queda"**, arrancá por acá.
+Última actualización: 22/12/2026 (noche). Si Walter dice **"seguí con lo que queda"**, arrancá por acá.
 
 ## Dónde estamos
 
-- **Fases 0, 1, 2 y 3 terminadas y en producción:** https://finanzas-theta-lyart.vercel.app
-  - Login con Google (solo `ALLOWED_EMAIL`), Inicio, Cargar (9 tipos, arqueo, deshacer), Movimientos (lista, filtros, editar, borrar), Personas, Freelance (cobrar en otra moneda, descobrar), Gastos fijos y Más/Ajustes (solo links y "Salir").
-- Migraciones aplicadas en Neon: `0000` a `0005` (`db/migrations/`).
-- Último commit: "Fase 3: Movimientos, Personas, Freelance y Fijos + arreglos de revisión" en `main`.
-- Walter ya usa la app con **datos reales**: hoy solo están los saldos iniciales (MP $ 52.000, Efectivo ARS $ 35.000, Efectivo USD US$ 1.000).
+- **Fases 0 a 5 terminadas** (código), y la 2b (voz) programada pero apagada hasta que haya key: https://finanzas-theta-lyart.vercel.app
+  - Fase 4: `/resumen` (mes con comparación, dona por categoría, 12 meses) y `/meta` (proyección con plan y ritmo real).
+  - Fase 5: PWA (manifest, íconos con `next/og`, `public/sw.js`), Ajustes con ABM (`/ajustes/[entidad]`), CSV (`/api/exportar`), Web Push (`push_suscripciones`, `push_envios`, función `avisos()`, `/api/cron/[tipo]`, `schedules` en `vercel.json`).
+  - Pendientes técnicos resueltos: Suspense por página (`conCarga`), idempotencia al cargar (`clave`), fijos con moneda.
+  - Voz: `src/lib/gemini.ts` + `src/lib/borradores.ts` + `cargar/voz.tsx`. Aparece solo si existe `GEMINI_API_KEY`.
+- Migraciones aplicadas en Neon: `0000` a `0010`.
+- Probado en la UI (22/12/2026, con datos de prueba borrados después y saldos confirmados iguales): borrar movimiento, cobrar en otra moneda y deshacer, ABM de clientes (bloqueo con cobros, renombrar, borrar), formulario de fijos, Resumen, Meta y CSV.
+- Walter usa la app con **datos reales**.
 
-## Qué sigue, en este orden
+## Qué sigue (todo depende de Walter)
 
-1. **Verificar lo que quedó sin probar en la UI** (con datos de prueba que se borran después):
-   - Borrar un movimiento desde `/movimientos/[id]`.
-   - "Cobrado" y "Deshacer" en `/freelance`, incluido cobrar en otra moneda.
-2. **Fase 4 — Resumen y meta** (ver `docs/plan.md`): resumen mensual con comparación, gráficos con Recharts (gastos por categoría, últimos 12 meses), pantalla Meta con proyección. Los cálculos van en vistas `v_*` nuevas (migración `0006_...`).
-3. **Fase 5 — App y notificaciones:** PWA (manifest, íconos, service worker), Ajustes con CRUD y exportar CSV, Web Push con VAPID y crons de Vercel. Walter tiene que probar "Agregar a inicio" y las notificaciones en su iPhone.
-4. **Fase 2b — Cargar por voz con Gemini:** queda al final porque necesita que Walter cree la API key en Google AI Studio y la cargue él (en `.env.local` y en Vercel). Antes, confirmar los términos vigentes del plan gratis.
-5. **Pendientes técnicos** listados en `docs/plan.md` (Suspense por página, idempotencia al guardar, moneda de gastos fijos).
+1. **Variables en Vercel:** cargar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` y `CRON_SECRET` (están en `.env.local`, generadas el 22/12) y redeployar. Sin eso, el push y los crons no andan en producción (el cron responde 401).
+2. **En el iPhone:** Agregar a inicio, abrir desde el ícono, Más → Activar notificaciones → "Mandar una de prueba". Revisar en el dashboard de Vercel → Schedules que estén `push-semanal` y `push-diario`.
+3. **Voz (2b):** Walter confirma los términos del plan gratis de Gemini (puede usar los datos para entrenar), crea la key en Google AI Studio y la carga como `GEMINI_API_KEY` (opcional `GEMINI_MODEL`, default `gemini-3.8-flash`). Después: probar frases reales (ver `docs/plan.md`) y el micrófono en la PWA.
 
-Al terminar cada fase: `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`, revisar en 390px, marcar `docs/plan.md`, commit en español y `git push` (Vercel deploya `main` a producción solo).
+Al terminar cada cambio: `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`, revisar en 390px, marcar `docs/plan.md`, commit en español y `git push` (Vercel deploya `main` a producción solo).
 
 ## Reglas de trabajo que ya acordamos
 
-- **Nunca tocar los datos reales de Walter.** Los tests de base van con un usuario falso dentro de una transacción con `ROLLBACK`. Si hace falta probar en la UI logueado, cargar algo chico, verificarlo y borrarlo por su id con `borrar_movimiento`; después confirmar que los saldos quedaron iguales.
+- **Nunca tocar los datos reales de Walter.** Los tests de base van con `scripts/probar-sql.mts` (usuario falso, todo en `ROLLBACK`). Si hace falta probar en la UI logueado, cargar algo chico, verificarlo y borrarlo por su id con `borrar_movimiento`; después confirmar que los saldos quedaron iguales.
 - **No manejar secretos en el chat.** Leer valores de `.env.local` sin imprimirlos. Las claves que tenga que generar Walter (Gemini, etc.) las carga él.
 - No aceptar términos ni permisos de OAuth en nombre de Walter sin que lo pida explícitamente.
 - Walter prefiere que le pregunte con una recomendación y que avance solo en lo reversible.
@@ -36,5 +35,5 @@ Al terminar cada fase: `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run 
 - Vercel: proyecto `finanzas` (región `gru1`), conectado al repo privado `WalToledo/finanzas`.
 - Base: Neon `finanzas-db` (Vercel Marketplace). `npm run db:migrar` usa `DATABASE_URL_UNPOOLED` de `.env.local`; después `npm run db:tipos`.
 - Google Cloud: proyecto `finanzas-518518`, cliente OAuth "Finanzas web" en modo Testing (Walter es el usuario de prueba). Redirects: `http://localhost:3000/api/auth/callback/google` y el de producción.
-- Variables ya cargadas en Vercel y `.env.local`: base, Better Auth, Google, `ALLOWED_EMAIL`. Faltan (Fase 5 y 2b): `GEMINI_API_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`.
+- Variables ya cargadas en Vercel y `.env.local`: base, Better Auth, Google, `ALLOWED_EMAIL`. En `.env.local` también VAPID y `CRON_SECRET` (faltan en Vercel). Falta en los dos: `GEMINI_API_KEY`.
 - Dev: `npm run dev` (config en `.claude/launch.json`). Para revisar logueado se usa el Chrome de Walter, que ya tiene la sesión de localhost.

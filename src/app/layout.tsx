@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { RegistrarSW } from "@/components/registrar-sw";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -16,6 +17,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Finanzas",
   description: "Mi plata, al día.",
+  applicationName: "Finanzas",
+  appleWebApp: { capable: true, title: "Finanzas", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -39,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-background text-foreground">
         {children}
         <Toaster position="top-center" />
+        <RegistrarSW />
       </body>
     </html>
   );

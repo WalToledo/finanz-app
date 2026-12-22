@@ -28,11 +28,12 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 
 ## Fase 2b — Cargar por voz
 - [ ] Confirmar términos vigentes del plan gratis de la API de Gemini (uso de datos) y elegir modelo; crear la API key en Google AI Studio y cargarla en `.env.local` y Vercel (solo servidor).
-- [ ] Server Action `interpretarCarga(audio | texto)`: manda a Gemini el audio o el texto + cuentas, categorías y personas del usuario, pide salida estructurada (lista de movimientos) y la valida con los esquemas zod de Cargar. Límite de duración/tamaño del audio.
-- [ ] Botón 🎙️ en Cargar: grabar con `MediaRecorder` (mantener apretado), estados escuchando / entendiendo / error. Probar en el iPhone como PWA (permiso de micrófono).
-- [ ] Pantalla de confirmación: borradores editables, descartar, campos dudosos en ámbar, "Guardar todo" con `registrar_movimiento` (todo o nada) y toast con "Deshacer".
-- [ ] Fallback por texto (campo + dictado del teclado) por el mismo camino.
-- [ ] Casos de prueba con frases reales: varios movimientos en una frase, "ayer", persona nueva, dólares, montos en palabras ("cinco lucas", "mil quinientos").
+- [x] Server Action `interpretarCarga(audio | texto)`: manda a Gemini el audio o el texto + cuentas, categorías y personas del usuario, pide salida estructurada (lista de movimientos) y la valida con los esquemas zod de Cargar. Límite de duración/tamaño del audio.
+- [x] Botón 🎙️ en Cargar: grabar con `MediaRecorder` (mantener apretado), estados escuchando / entendiendo / error.
+- [ ] Walter: probar en el iPhone como PWA (permiso de micrófono).
+- [x] Pantalla de confirmación: borradores editables, descartar, campos dudosos en ámbar, "Guardar todo" con `registrar_movimiento` (todo o nada) y toast con "Deshacer".
+- [x] Fallback por texto (campo + dictado del teclado) por el mismo camino.
+- [ ] Casos de prueba con frases reales (necesita la key; el mapeo a borradores ya tiene tests en `src/lib/borradores.test.ts`): varios movimientos en una frase, "ayer", persona nueva, dólares, montos en palabras ("cinco lucas", "mil quinientos").
 
 ## Fase 3 — Consultar
 - [x] Movimientos: lista por día, filtros (mes, grupo, cuenta), editar y borrar.
@@ -47,16 +48,18 @@ Marcar con [x] lo que se termina. Cada fase deja algo usable.
 - [x] Pantalla Meta con proyección (`/meta`, `serie_meta` y columnas nuevas de `v_meta`).
 
 ## Fase 5 — App y notificaciones
-- [ ] PWA: manifest, íconos (apple-touch-icon), service worker, pantalla completa, safe areas. Probar "Agregar a inicio" en el iPhone.
-- [ ] Ajustes: CRUD de cuentas, categorías, personas, clientes, gastos fijos y meta. Exportar CSV.
-- [ ] Web Push: claves VAPID, migración `push_suscripciones` (con `user_id`), botón "Activar notificaciones" en Ajustes, handler `push`/`notificationclick` en el service worker.
-- [ ] Cron domingo 21:00 (hora Argentina = 00:00 UTC del lunes): push con el resumen semanal.
-- [ ] Cron diario: push si pasan 3 días sin cargar (máximo una cada 3 días), push de gasto fijo que vence mañana, y el 1° del mes push "Bajá tu backup".
+- [x] PWA: manifest, íconos (apple-touch-icon), service worker, pantalla completa, safe areas.
+- [ ] Walter: probar "Agregar a inicio" en el iPhone.
+- [x] Ajustes: CRUD de cuentas, categorías, personas, clientes, gastos fijos y meta (`/ajustes/[entidad]`, se archiva en vez de borrar). Exportar CSV (`/api/exportar`).
+- [x] Web Push: claves VAPID, migración `push_suscripciones` (con `user_id`), botón "Activar notificaciones" en Ajustes, handler `push`/`notificationclick` en el service worker.
+- [x] Cron domingo 21:00 (hora Argentina): push con el resumen semanal (`vercel.json` → `schedules`).
+- [x] Cron diario (10:00): push si pasan 3 días sin cargar (máximo una cada 3 días), push de gasto fijo que vence mañana, y el 1° del mes push "Bajá tu backup".
+- [ ] Cargar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` y `CRON_SECRET` en Vercel (ya están en `.env.local`) y que Walter active las notificaciones desde el iPhone.
 
 ## Pendientes técnicos
-- [ ] Suspense por página para las "navegaciones instantáneas" de Next 16 (hoy hay un `loading.tsx` en `(app)`; el dev server sigue avisando "uncached data outside <Suspense>").
-- [ ] Protección contra doble envío si se corta la red al guardar (clave de idempotencia).
-- [ ] Gastos fijos sin moneda propia: hoy se muestran siempre en pesos.
+- [x] Suspense por página para las "navegaciones instantáneas" de Next 16 (`conCarga()` de `components/esqueleto.tsx`).
+- [x] Protección contra doble envío si se corta la red al guardar (clave de idempotencia, migración 0009).
+- [x] Gastos fijos con la moneda de su cuenta (`v_gastos_fijos_mes.moneda`).
 
 ## Ideas para después
 - Modo offline: encolar cargas sin conexión y sincronizar.

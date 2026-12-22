@@ -9,6 +9,7 @@ import { formatearFecha } from "@/lib/formato";
 import { ICONO_TIPO, NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
 import { obtenerUsuario } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Movimientos · Finanzas" };
 
@@ -24,7 +25,7 @@ function nombreDia(fecha: string, hoy: string) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-export default async function MovimientosPage({ searchParams }: PageProps<"/movimientos">) {
+async function MovimientosPage({ searchParams }: PageProps<"/movimientos">) {
   const [usuario, q] = await Promise.all([obtenerUsuario(), searchParams]);
   const hoy = hoyAR();
   const esteMes = hoy.slice(0, 7);
@@ -124,3 +125,5 @@ function Filtro({ href, activo, children }: { href: string; activo: boolean; chi
     </Link>
   );
 }
+
+export default conCarga(MovimientosPage);

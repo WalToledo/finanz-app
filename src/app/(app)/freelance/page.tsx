@@ -4,10 +4,11 @@ import { datosFreelance } from "@/lib/consultas/freelance";
 import { hoyAR } from "@/lib/fecha";
 import { obtenerUsuario } from "@/lib/sesion";
 import { Cobros } from "./cobros";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Freelance · Finanzas" };
 
-export default async function FreelancePage() {
+async function FreelancePage() {
   const usuario = await obtenerUsuario();
   const d = await datosFreelance(usuario.id);
   return (
@@ -30,3 +31,5 @@ export default async function FreelancePage() {
     </div>
   );
 }
+
+export default conCarga(FreelancePage);

@@ -3,10 +3,11 @@ import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { Monto } from "@/components/monto";
 import { deudas } from "@/lib/consultas/movimientos";
 import { obtenerUsuario } from "@/lib/sesion";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Personas · Finanzas" };
 
-export default async function PersonasPage() {
+async function PersonasPage() {
   const usuario = await obtenerUsuario();
   const filas = await deudas(usuario.id);
   const teDeben = filas.filter((f) => Number(f.saldo) > 0);
@@ -56,3 +57,5 @@ export default async function PersonasPage() {
     </div>
   );
 }
+
+export default conCarga(PersonasPage);

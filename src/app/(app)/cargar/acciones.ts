@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import { pool } from "@/lib/db";
 import { aError, refrescar, type Resultado } from "@/lib/acciones";
 import { obtenerUsuario } from "@/lib/sesion";
@@ -13,12 +14,18 @@ function paraLaBase(datos: unknown) {
   return { json: JSON.stringify(p) };
 }
 
-export async function registrar(datos: unknown): Promise<Resultado<string>> {
+/** clave: una por carga; si el teléfono reintenta con la misma, la base devuelve el movimiento ya creado. */
+export async function registrar(datos: unknown, clave?: string): Promise<Resultado<string>> {
   const p = paraLaBase(datos);
   if (p.error !== undefined) return { ok: false, error: p.error };
+  const claveOk = clave && z.uuid().safeParse(clave).success ? clave : null;
   const { id: userId } = await obtenerUsuario();
   try {
-    const { rows } = await pool.query<{ id: string }>("select registrar_movimiento($1, $2::jsonb) as id", [userId, p.json]);
+    const { rows } = await pool.query<{ id: string }>("select registrar_movimiento($1, $2::jsonb, $3::uuid) as id", [
+      userId,
+      p.json,
+      claveOk,
+    ]);
     refrescar();
     return { ok: true, dato: rows[0].id };
   } catch (e) {

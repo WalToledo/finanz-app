@@ -1,15 +1,18 @@
 import { catalogos } from "@/lib/consultas/catalogos";
 import { hoyAR } from "@/lib/fecha";
 import { obtenerUsuario } from "@/lib/sesion";
+import { vozDisponible } from "@/lib/gemini";
 import { FormularioCarga } from "./formulario-carga";
+import { CargarConVoz } from "./voz";
 import { aTexto, esTipoUI, type Inicial } from "./tipos";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Cargar · Finanzas" };
 
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 /** Links que precargan Cargar: ?tipo=me_devolvieron&persona=<id>&monto=1500.50&moneda=USD o ?fijo=<id>. */
-export default async function CargarPage({ searchParams }: PageProps<"/cargar">) {
+async function CargarPage({ searchParams }: PageProps<"/cargar">) {
   const usuario = await obtenerUsuario();
   const [c, q] = await Promise.all([catalogos(usuario.id), searchParams]);
   const tipo = uno(q.tipo);
@@ -30,5 +33,9 @@ export default async function CargarPage({ searchParams }: PageProps<"/cargar">)
     if (fijo.cuenta_id) inicial.cuentaId = fijo.cuenta_id;
     if (fijo.categoria_id) inicial.categoriaId = fijo.categoria_id;
   }
+  // La voz aparece solo si está configurada la key de Gemini (en el servidor).
+  if (vozDisponible()) return <CargarConVoz c={c} inicial={inicial} hoy={hoyAR()} />;
   return <FormularioCarga c={c} inicial={inicial} hoy={hoyAR()} />;
 }
+
+export default conCarga(CargarPage);

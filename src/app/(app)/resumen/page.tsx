@@ -7,12 +7,13 @@ import { datosResumen, type DatosResumen } from "@/lib/consultas/resumen";
 import { hoyAR, mesDeQuery, moverMes, nombreMes } from "@/lib/fecha";
 import type { Moneda } from "@/lib/formato";
 import { obtenerUsuario } from "@/lib/sesion";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Resumen · Finanzas" };
 
 const pct = new Intl.NumberFormat("es-AR", { style: "percent", maximumFractionDigits: 0 });
 
-export default async function ResumenPage({ searchParams }: PageProps<"/resumen">) {
+async function ResumenPage({ searchParams }: PageProps<"/resumen">) {
   const [usuario, q] = await Promise.all([obtenerUsuario(), searchParams]);
   const esteMes = hoyAR().slice(0, 7);
   const mes = mesDeQuery(q.mes);
@@ -165,3 +166,5 @@ function Variacion({ v, malo, mesAnterior }: { v: string | null; malo: "sube" | 
     </p>
   );
 }
+
+export default conCarga(ResumenPage);

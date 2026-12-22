@@ -96,3 +96,40 @@ export function repartir(totalCentavos: number, n: number): number[] {
   const base = Math.floor(totalCentavos / n);
   return Array.from({ length: n }, (_, i) => base + (i < totalCentavos - base * n ? 1 : 0));
 }
+
+// ---------------------------------------------------------------- Ajustes (catálogos)
+const emoji = z.string().trim().max(16).optional();
+const moneda = z.enum(["ARS", "USD"], "Elegí una moneda.");
+/** Campo que se puede vaciar: "" o ausente → null, así al editar se borra en la base. */
+const opcional = <T extends z.ZodType>(e: T) => z.preprocess((v) => (v === "" || v === undefined ? null : v), e.nullable());
+
+/** Un esquema por catálogo. Los campos que no se pueden cambiar después (moneda, tipo) solo se usan al crear. */
+export const esquemasCatalogo = {
+  cuentas: z.object({ nombre, icono: emoji, moneda, orden: z.coerce.number().int().min(0).max(999).default(0) }),
+  categorias: z.object({
+    nombre,
+    tipo: z.enum(["gasto", "ingreso"], "Elegí si es de gasto o de ingreso."),
+    icono: emoji,
+    color: opcional(z.string().regex(/^#[0-9a-fA-F]{6}$/, "Elegí un color.")),
+    orden: z.coerce.number().int().min(0).max(999).default(0),
+  }),
+  personas: z.object({ nombre }),
+  clientes: z.object({ nombre }),
+  fijos: z.object({
+    nombre,
+    monto_aprox: opcional(monto),
+    dia_pago: opcional(z.coerce.number().int().min(1, "El día va de 1 a 31.").max(31, "El día va de 1 a 31.")),
+    cuenta_id: opcional(cuenta),
+    categoria_id: opcional(categoria),
+  }),
+  meta: z.object({
+    nombre,
+    objetivo: monto,
+    moneda,
+    fecha_limite: fecha,
+    ahorro_planeado: opcional(monto),
+  }),
+} as const;
+
+export type Entidad = keyof typeof esquemasCatalogo;
+export const esEntidad = (v: string): v is Entidad => v in esquemasCatalogo;

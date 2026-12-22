@@ -8,6 +8,7 @@ import { datosInicio, type DatosInicio } from "@/lib/consultas/inicio";
 import { formatearFecha, type Moneda } from "@/lib/formato";
 import { obtenerUsuario } from "@/lib/sesion";
 import { cargarDatosIniciales } from "./acciones";
+import { conCarga } from "@/components/esqueleto";
 
 function hoyLargo() {
   const texto = new Intl.DateTimeFormat("es-AR", {
@@ -21,7 +22,7 @@ function hoyLargo() {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-export default async function InicioPage() {
+async function InicioPage() {
   const usuario = await obtenerUsuario();
   const d = await datosInicio(usuario.id);
   const nombre = usuario.name?.split(" ")[0];
@@ -250,3 +251,5 @@ function Montos({ filas, tono }: { filas: { moneda: Moneda | null; total: string
     </span>
   );
 }
+
+export default conCarga(InicioPage);

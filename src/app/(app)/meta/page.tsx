@@ -6,10 +6,11 @@ import { datosMeta } from "@/lib/consultas/resumen";
 import { nombreMes } from "@/lib/fecha";
 import { formatearFecha, type Moneda } from "@/lib/formato";
 import { obtenerUsuario } from "@/lib/sesion";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Meta · Finanzas" };
 
-export default async function MetaPage() {
+async function MetaPage() {
   const usuario = await obtenerUsuario();
   const { meta, serie } = await datosMeta(usuario.id);
 
@@ -139,3 +140,5 @@ export default async function MetaPage() {
     </div>
   );
 }
+
+export default conCarga(MetaPage);

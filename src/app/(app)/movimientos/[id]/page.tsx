@@ -11,6 +11,7 @@ import { obtenerUsuario } from "@/lib/sesion";
 import { FormularioCarga } from "../../cargar/formulario-carga";
 import { aTexto, type Inicial, type TipoUI } from "../../cargar/tipos";
 import { BotonBorrar } from "./boton-borrar";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Movimiento · Finanzas" };
 
@@ -35,7 +36,7 @@ function aInicial(m: DetalleMovimiento): Inicial {
   };
 }
 
-export default async function MovimientoPage({ params }: PageProps<"/movimientos/[id]">) {
+async function MovimientoPage({ params }: PageProps<"/movimientos/[id]">) {
   const [{ id }, usuario] = await Promise.all([params, obtenerUsuario()]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [m, c] = await Promise.all([detalleMovimiento(usuario.id, id), catalogos(usuario.id)]);
@@ -76,3 +77,5 @@ export default async function MovimientoPage({ params }: PageProps<"/movimientos
     </>
   );
 }
+
+export default conCarga(MovimientoPage);

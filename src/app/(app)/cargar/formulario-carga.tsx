@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -12,7 +12,7 @@ import { Monto } from "@/components/monto";
 import { Button } from "@/components/ui/button";
 import type { Catalogos } from "@/lib/consultas/catalogos";
 import { formatearMonto, type Moneda } from "@/lib/formato";
-import { aDecimal, centavos, deCentavos, esquemaArqueo, esquemaMovimiento, repartir } from "@/lib/validaciones";
+import { aDecimal, centavos, deCentavos, esquemaArqueo, esquemaMovimiento, repartir, type NuevoMovimiento } from "@/lib/validaciones";
 import { cn } from "@/lib/utils";
 import { deshacer, editar, hacerArqueo, registrar } from "./acciones";
 import { TIPOS, aTexto as decimalATexto, type Inicial, type PersonaSel, type TipoUI } from "./tipos";
@@ -28,14 +28,19 @@ export function FormularioCarga({
   inicial,
   hoy,
   edicion,
+  borrador,
 }: {
   c: Catalogos;
   inicial: Inicial;
   hoy: string;
   /** Si viene, el formulario edita ese movimiento en vez de cargar uno nuevo. */
   edicion?: { id: string; volverA: string };
+  /** Corregir un borrador de la carga por voz: no guarda, devuelve los datos ya validados. */
+  borrador?: { alListo: (datos: NuevoMovimiento) => void; alCerrar: () => void };
 }) {
   const router = useRouter();
+  // Una clave por carga: si se corta la red y se reintenta, no se duplica (registrar_movimiento).
+  const clave = useRef<string | null>(null);
   const [tipo, setTipo] = useState<TipoUI>(inicial.tipo);
   const [monto, setMonto] = useState(inicial.monto ?? "");
   const [cuentaId, setCuentaId] = useState<string | null>(inicial.cuentaId ?? c.cuentas[0]?.id ?? null);
@@ -154,6 +159,7 @@ export function FormularioCarga({
 
   async function guardar() {
     if (!listo || enviando) return;
+    if (borrador && tipo !== "arqueo") return borrador.alListo(chequeo.data as NuevoMovimiento);
     setEnviando(true);
     if (tipo === "arqueo") {
       const r = await hacerArqueo(datos);
@@ -169,7 +175,8 @@ export function FormularioCarga({
       toast("Guardado ✅");
       return router.push(edicion.volverA);
     }
-    const r = await registrar(datos);
+    clave.current ??= crypto.randomUUID();
+    const r = await registrar(datos, clave.current);
     setEnviando(false);
     if (!r.ok) return void toast.error(r.error);
     if (cuentaId) localStorage.setItem(claveCuenta(tipo), cuentaId);
@@ -204,14 +211,20 @@ export function FormularioCarga({
   return (
     <div className="space-y-6 pb-24">
       <header className="flex items-center justify-between">
-        <h1 className="titulo text-marca">{edicion ? "Editar" : "Cargar"}</h1>
-        <Link href={edicion?.volverA ?? "/"} aria-label="Cerrar" className="presionable -mr-2 grid size-11 place-items-center rounded-full text-muted-foreground">
-          <X className="size-6" />
-        </Link>
+        <h1 className="titulo text-marca">{borrador ? "Corregir" : edicion ? "Editar" : "Cargar"}</h1>
+        {borrador ? (
+          <button type="button" onClick={borrador.alCerrar} aria-label="Cerrar" className="presionable -mr-2 grid size-11 place-items-center rounded-full text-muted-foreground">
+            <X className="size-6" />
+          </button>
+        ) : (
+          <Link href={edicion?.volverA ?? "/"} aria-label="Cerrar" className="presionable -mr-2 grid size-11 place-items-center rounded-full text-muted-foreground">
+            <X className="size-6" />
+          </Link>
+        )}
       </header>
 
       <div role="radiogroup" aria-label="Tipo de movimiento" className="grid grid-cols-3 gap-2">
-        {TIPOS.filter((t) => !edicion || t.tipo !== "arqueo").map((t) => (
+        {TIPOS.filter((t) => !(edicion || borrador) || t.tipo !== "arqueo").map((t) => (
           <button
             key={t.tipo}
             type="button"
@@ -421,7 +434,7 @@ export function FormularioCarga({
             </p>
           )}
           <Button type="button" size="lg" className="h-12 w-full text-base" disabled={!listo || enviando} onClick={guardar}>
-            {enviando ? "Guardando…" : tipo === "arqueo" ? "Guardar arqueo" : edicion ? "Guardar cambios" : "Guardar"}
+            {borrador ? "Listo" : enviando ? "Guardando…" : tipo === "arqueo" ? "Guardar arqueo" : edicion ? "Guardar cambios" : "Guardar"}
           </Button>
         </div>
       </div>

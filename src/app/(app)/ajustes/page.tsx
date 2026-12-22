@@ -1,5 +1,6 @@
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { BotonSalir } from "./boton-salir";
+import { Notificaciones } from "./notificaciones";
 
 export const metadata = { title: "Más · Finanzas" };
 
@@ -14,7 +15,32 @@ export default function AjustesPage() {
         <FilaLista href="/fijos" icono="📌" color="var(--fijo)" titulo="Gastos fijos" subtitulo="Qué falta pagar este mes" chevron />
         <FilaLista href="/personas" icono="🤝" color="var(--ingreso)" titulo="Personas" subtitulo="Quién te debe y a quién le debés" chevron />
       </ListaAgrupada>
-      <p className="etiqueta px-4">Cuentas, categorías, meta y backups llegan en la fase 5.</p>
+
+      <ListaAgrupada titulo="Ajustes">
+        <FilaLista href="/ajustes/cuentas" icono="🏦" titulo="Cuentas" chevron />
+        <FilaLista href="/ajustes/categorias" icono="🏷️" titulo="Categorías" chevron />
+        <FilaLista href="/ajustes/personas" icono="🙂" titulo="Personas" chevron />
+        <FilaLista href="/ajustes/clientes" icono="🧑‍💻" titulo="Clientes" chevron />
+        <FilaLista href="/ajustes/fijos" icono="📌" titulo="Gastos fijos" chevron />
+        <FilaLista href="/ajustes/meta" icono="🎯" titulo="Meta de ahorro" chevron />
+      </ListaAgrupada>
+
+      <Notificaciones />
+
+      <ListaAgrupada titulo="Backup">
+        {/* Links comunes (no <Link>): son descargas, no páginas. */}
+        <li>
+          <a href="/api/exportar?que=movimientos" download className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-primary">
+            ⬇️ Bajar movimientos (CSV)
+          </a>
+        </li>
+        <li className="border-t border-border">
+          <a href="/api/exportar?que=cobros" download className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-primary">
+            ⬇️ Bajar cobros freelance (CSV)
+          </a>
+        </li>
+      </ListaAgrupada>
+
       <BotonSalir />
     </div>
   );

@@ -8,13 +8,14 @@ import { persona } from "@/lib/consultas/personas";
 import { formatearFecha } from "@/lib/formato";
 import { ICONO_TIPO, NOMBRE_TIPO } from "@/lib/movimientos";
 import { obtenerUsuario } from "@/lib/sesion";
+import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Persona · Finanzas" };
 
 // Desde el lado de la persona: + es que te debe más, − que te debe menos (o le debés).
 const SUMA = new Set(["gasto_compartido", "preste", "le_pague"]);
 
-export default async function PersonaPage({ params }: PageProps<"/personas/[id]">) {
+async function PersonaPage({ params }: PageProps<"/personas/[id]">) {
   const [{ id }, usuario] = await Promise.all([params, obtenerUsuario()]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const p = await persona(usuario.id, id);
@@ -75,3 +76,5 @@ export default async function PersonaPage({ params }: PageProps<"/personas/[id]"
     </div>
   );
 }
+
+export default conCarga(PersonaPage);

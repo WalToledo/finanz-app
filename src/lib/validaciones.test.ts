@@ -50,3 +50,14 @@ test("centavos, reparto y aDecimal", () => {
   assert.equal(aDecimal("1500,5"), "1500.5");
   assert.equal(aDecimal("2181,59"), "2181.59");
 });
+
+test("catálogos de Ajustes", async () => {
+  const { esquemasCatalogo: e } = await import("./validaciones.ts");
+  assert.deepEqual(e.cuentas.parse({ nombre: " Banco ", moneda: "ARS", icono: "🏦", orden: "4" }), { nombre: "Banco", moneda: "ARS", icono: "🏦", orden: 4 });
+  assert.ok(!e.cuentas.safeParse({ nombre: "", moneda: "ARS" }).success);
+  assert.ok(!e.categorias.safeParse({ nombre: "X", tipo: "gasto", color: "rojo" }).success);
+  assert.deepEqual(e.fijos.parse({ nombre: "Luz", monto_aprox: "", dia_pago: "10", cuenta_id: "", categoria_id: null }), { nombre: "Luz", monto_aprox: null, dia_pago: 10, cuenta_id: null, categoria_id: null });
+  assert.equal(e.fijos.safeParse({ nombre: "Luz", dia_pago: "32" }).error?.issues[0]?.message, "El día va de 1 a 31.");
+  assert.ok(e.meta.safeParse({ nombre: "Ahorro", objetivo: "20000", moneda: "USD", fecha_limite: "2027-12-31" }).success);
+  assert.ok(!e.meta.safeParse({ nombre: "Ahorro", objetivo: "0", moneda: "USD", fecha_limite: "2027-12-31" }).success);
+});

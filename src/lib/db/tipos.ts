@@ -113,6 +113,7 @@ export interface MovimientoPersonas {
 
 export interface Movimientos {
   categoria_id: string | null;
+  clave: string | null;
   cliente_id: string | null;
   created_at: Generated<Timestamp>;
   cuenta_destino_id: string | null;
@@ -133,6 +134,22 @@ export interface Personas {
   activa: Generated<boolean>;
   id: Generated<string>;
   nombre: string;
+  user_id: string;
+}
+
+export interface PushEnvios {
+  clave: string;
+  enviado_en: Generated<Timestamp>;
+  tipo: string;
+  user_id: string;
+}
+
+export interface PushSuscripciones {
+  auth: string;
+  created_at: Generated<Timestamp>;
+  endpoint: string;
+  id: Generated<string>;
+  p256dh: string;
   user_id: string;
 }
 
@@ -202,6 +219,7 @@ export interface VGastosFijosMes {
   dia_pago: number | null;
   estado: string | null;
   id: string | null;
+  moneda: Moneda | null;
   monto_aprox: Numeric | null;
   nombre: string | null;
   pagado: boolean | null;
@@ -296,6 +314,8 @@ export interface DB {
   movimiento_personas: MovimientoPersonas;
   movimientos: Movimientos;
   personas: Personas;
+  push_envios: PushEnvios;
+  push_suscripciones: PushSuscripciones;
   session: Session;
   user: User;
   v_ahorro_usd_mensual: VAhorroUsdMensual;
