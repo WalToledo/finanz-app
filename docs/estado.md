@@ -4,7 +4,7 @@
 
 ## Dónde estamos
 
-- **Fases 0 a 5 terminadas** (código), y la 2b (voz y capturas) programada pero apagada hasta que haya key: https://finanzas-theta-lyart.vercel.app
+- **Fases 0 a 5 terminadas** (código), y la 2b (voz y capturas) programada pero apagada hasta que haya key: https://finanzapp-wt.vercel.app
   - Fase 4: `/resumen` (mes con comparación, dona por categoría, 12 meses) y `/meta` (proyección con plan y ritmo real).
   - Fase 5: PWA (manifest, íconos con `next/og`, `public/sw.js`), Ajustes con ABM (`/ajustes/[entidad]`), CSV (`/api/exportar`), Web Push (`push_suscripciones`, `push_envios`, función `avisos()`, `/api/cron/[tipo]`, `schedules` en `vercel.json`).
   - Pendientes técnicos resueltos: Suspense por página (`conCarga`), idempotencia al cargar (`clave`), fijos con moneda.

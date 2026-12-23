@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://finanzas-theta-lyart.vercel.app">finanzas-theta-lyart.vercel.app</a> ·
+  <a href="https://finanzapp-wt.vercel.app">finanzapp-wt.vercel.app</a> ·
   Next.js 16 · Neon Postgres · Better Auth · Vercel
 </p>
 
