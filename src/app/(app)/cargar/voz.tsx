@@ -13,12 +13,14 @@ import { cn } from "@/lib/utils";
 import { deshacer } from "./acciones";
 import { interpretarCarga, registrarVarios } from "./acciones-voz";
 import { FormularioCarga } from "./formulario-carga";
-import { TIPOS, datosAInicial, type Inicial } from "./tipos";
+import { TIPOS, datosAInicial, type Inicial, type TipoUI } from "./tipos";
 
 const MAX_SEGUNDOS = 30;
 const MAX_BYTES = 900 * 1024;
 type Item = Borrador & { clave: string };
 type Estado = "quieto" | "escuchando" | "entendiendo";
+const TIPOS_BORRADOR = TIPOS.filter((t) => t.tipo !== "arqueo");
+const dudaTipo = (it: Item) => it.dudas.includes("tipo");
 
 /** Cargar con 🎙️ o 📷: graba (mantener apretado), sube una captura o escribe, y muestra lo que entendió para confirmar. Nunca guarda solo. */
 export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inicial; hoy: string }) {
@@ -29,7 +31,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
   const [texto, setTexto] = useState("");
   const [items, setItems] = useState<Item[] | null>(null);
   const [transcripcion, setTranscripcion] = useState("");
-  const [editando, setEditando] = useState<number | null>(null);
+  const [editando, setEditando] = useState<{ i: number; tipo?: TipoUI } | null>(null);
   const [guardando, setGuardando] = useState(false);
   const grabador = useRef<{ rec: MediaRecorder; reloj: ReturnType<typeof setInterval>; corte: ReturnType<typeof setTimeout> } | null>(null);
 
@@ -98,6 +100,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
   async function guardarTodo() {
     if (!items || guardando) return;
     if (items.some((i) => i.error)) return void toast.error("Corregí los que están en ámbar.");
+    if (items.some(dudaTipo)) return void toast.error("Elegí qué fue cada uno de los que están en ámbar.");
     setGuardando(true);
     const r = await registrarVarios(items.map((i) => ({ datos: i.datos, clave: i.clave })));
     setGuardando(false);
@@ -118,17 +121,18 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
 
   // Corrigiendo un borrador: el mismo formulario de Cargar, que devuelve los datos sin guardar.
   if (items && editando !== null) {
-    const item = items[editando];
+    const item = items[editando.i];
+    const inicialItem = datosAInicial(item.datos, c);
     return (
       <FormularioCarga
         key={item.clave}
         c={c}
         hoy={hoy}
-        inicial={datosAInicial(item.datos, c)}
+        inicial={editando.tipo ? { ...inicialItem, tipo: editando.tipo } : inicialItem}
         borrador={{
           alCerrar: () => setEditando(null),
           alListo: (datos) => {
-            setItems(items.map((x, i) => (i === editando ? { ...x, datos, error: null, dudas: [] } : x)));
+            setItems(items.map((x, i) => (i === editando.i ? { ...x, datos, error: null, dudas: [] } : x)));
             setEditando(null);
           },
         }}
@@ -146,7 +150,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
           </button>
         </header>
         {transcripcion && <p className="cuerpo text-muted-foreground">“{transcripcion}”</p>}
-        <ul className="space-y-2">
+        <ul className="space-y-4">
           {items.map((it, i) => (
             <li key={it.clave}>
               <div
@@ -155,15 +159,46 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
                   it.error || it.dudas.length ? "border-pendiente" : "border-transparent",
                 )}
               >
-                <button type="button" onClick={() => setEditando(i)} className="min-w-0 flex-1 py-3 text-left">
+                <button type="button" onClick={() => setEditando({ i })} className="min-w-0 flex-1 py-3 text-left">
                   <span className="block truncate text-[15px] font-medium">{resumen(it.datos, c)}</span>
                   <span className={cn("etiqueta block truncate", (it.error || it.dudas.length > 0) && "text-pendiente")}>
-                    {it.error ? `${it.error} Tocá para completar.` : it.dudas.length ? `Revisá: ${it.dudas.join(", ")}` : "Tocá para corregir"}
+                    {it.error
+                      ? `${it.error} Tocá para completar.`
+                      : dudaTipo(it)
+                        ? "¿Qué fue? Elegilo abajo."
+                        : it.dudas.length
+                          ? `Revisá: ${it.dudas.join(", ")}`
+                          : "Tocá para corregir"}
                   </span>
                 </button>
                 <button type="button" aria-label="Descartar" onClick={() => setItems(items.filter((_, j) => j !== i))} className="presionable grid size-11 shrink-0 place-items-center text-muted-foreground">
                   <X className="size-5" />
                 </button>
+              </div>
+              {/* Qué fue: el mismo confirma; otro abre el formulario de ese tipo para completar lo que falte. */}
+              <div role="group" aria-label="Qué fue" className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+                {TIPOS_BORRADOR.map((t) => {
+                  const actual = it.datos.tipo === t.tipo;
+                  return (
+                    <button
+                      key={t.tipo}
+                      type="button"
+                      aria-pressed={actual}
+                      onClick={() =>
+                        actual
+                          ? setItems(items.map((x, j) => (j === i ? { ...x, dudas: x.dudas.filter((d) => d !== "tipo") } : x)))
+                          : setEditando({ i, tipo: t.tipo })
+                      }
+                      className={cn(
+                        "presionable flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium",
+                        actual ? (dudaTipo(it) ? "border-pendiente text-pendiente" : "border-primary bg-primary text-primary-foreground") : "border-border bg-card",
+                      )}
+                    >
+                      <Emoji e={t.emoji} tamano={16} />
+                      {t.nombre}
+                    </button>
+                  );
+                })}
               </div>
             </li>
           ))}

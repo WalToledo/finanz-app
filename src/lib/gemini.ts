@@ -6,8 +6,8 @@ import { esquemaSalidaVoz, type SalidaVoz } from "@/lib/borradores";
 export const MAX_AUDIO = 900 * 1024;
 export const MAX_IMAGEN = 900 * 1024;
 const MODELO = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
-// Si el principal está saturado (503/429), probamos con el que Google mantiene como "último flash".
-const MODELOS = [MODELO, "gemini-flash-latest"];
+// Si el principal está saturado (503/429) o no contesta a tiempo, probamos con otro flash.
+const MODELOS = [MODELO, "gemini-3.5-flash-lite"];
 
 export class GeminiSaturado extends Error {}
 
@@ -32,10 +32,11 @@ Usá SOLO estos nombres exactos (o null si no encaja ninguno, y anotalo en dudas
 - Personas conocidas: ${c.personas.join(", ") || "(ninguna)"}  (si nombra a alguien nuevo, usá el nombre que dijo)
 - Clientes: ${c.clientes.join(", ") || "(ninguno)"}
 Si dice "dólares" y ninguna cuenta en dólares encaja, dejá cuenta en null. Si dice "efectivo" sin moneda, es la de pesos.
-No inventes datos: lo que no dijo va en null y en dudas.
+No inventes datos: lo que no dijo va en null y en dudas. Si no queda claro qué tipo de movimiento es, agregá "tipo" a dudas.
 Si llega una imagen, es una captura de un comprobante, ticket o de la lista de movimientos de una app (Mercado Pago, un banco):
 - Extraé cada movimiento que se vea, con su fecha (si no se ve, hoy), monto y a quién o de quién.
-- Pagos, compras y envíos de plata son gastos (o "preste" si es a una persona conocida y parece un préstamo); cobros y plata recibida son ingresos.
+- Pagos y compras a comercios son gastos; cobros de sueldo o clientes son ingresos.
+- Transferencias enviadas a una persona o recibidas de una persona pueden ser gasto, gasto_compartido, preste, le_pague, me_devolvieron o ingreso: elegí el más probable, poné a la persona en personas y SIEMPRE agregá "tipo" a dudas para que el usuario lo confirme.
 - Si la captura es de Mercado Pago (o de un banco) y hay una cuenta con ese nombre, usala como cuenta.
 - Ignorá saldos, promociones, rendimientos chicos de la cuenta y movimientos rechazados o cancelados.
 - En "transcripcion" poné una línea corta de qué se ve (ej: "Comprobante de Mercado Pago: pago a Carrefour").`;
@@ -57,16 +58,21 @@ export async function interpretar(entrada: { audio?: Archivo; imagen?: Archivo; 
   });
   let r: Response | undefined;
   for (const modelo of MODELOS) {
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": clave },
-      signal: AbortSignal.timeout(25_000),
-      body: cuerpo,
-    });
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": clave },
+        signal: AbortSignal.timeout(modelo === MODELO ? 20_000 : 25_000), // el principal, si tarda, cede al rápido
+        body: cuerpo,
+      });
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "TimeoutError")) throw e;
+      r = undefined; // no contestó a tiempo: probamos el siguiente
+      continue;
+    }
     if (r.status !== 503 && r.status !== 429) break;
   }
-  if (!r) throw new Error("Sin modelos de Gemini.");
-  if (r.status === 503 || r.status === 429) throw new GeminiSaturado(`Gemini saturado (${r.status}).`);
+  if (!r || r.status === 503 || r.status === 429) throw new GeminiSaturado(`Gemini saturado (${r?.status ?? "timeout"}).`);
   if (!r.ok) throw new Error(`Gemini respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
   const json = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const texto = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
