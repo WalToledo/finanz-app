@@ -1,4 +1,4 @@
-import { Emoji } from "@/components/emoji";
+import { CheckCircle, Warning } from "@phosphor-icons/react/ssr";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { GraficoMeta } from "@/components/graficos";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
@@ -20,7 +20,7 @@ async function MetaPage() {
       <div className="space-y-6">
         <h1 className="titulo text-marca">Meta</h1>
         <div className="rounded-[var(--radius-lista)] bg-card">
-          <EstadoVacio emoji="🎯" texto="No tenés una meta activa." accion="Crear una meta" href="/ajustes/meta" />
+          <EstadoVacio texto="No tenés una meta activa." accion="Crear una meta" href="/ajustes/meta" />
         </div>
       </div>
     );
@@ -45,7 +45,7 @@ async function MetaPage() {
           <span className="etiqueta">
             de <Monto valor={meta.objetivo ?? "0"} moneda={moneda} tamano="sm" className="text-muted-foreground" />
           </span>
-          <span className="ml-auto text-[15px] font-semibold text-meta tabular-nums">
+          <span className="ml-auto text-[15px] font-semibold tabular-nums">
             {pct.toLocaleString("es-AR")} %
           </span>
         </div>
@@ -57,9 +57,9 @@ async function MetaPage() {
           aria-valuemax={100}
           aria-label="Progreso de la meta"
         >
-          <div className="h-full rounded-full bg-meta" style={{ width: `${Math.max(pct, 1)}%` }} />
+          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(pct, 1)}%` }} />
         </div>
-        <p className="mt-2.5 text-[15px]"><Emoji e={meta.en_ritmo ? "✅" : "⚠️"} tamano={18} /> {meta.en_ritmo ? "Vas en ritmo" : "Atrasado"}</p>
+        <p className="mt-2.5 text-[15px]">{meta.en_ritmo ? <CheckCircle aria-hidden size={18} className="mr-1 inline align-[-0.2em]" /> : <Warning aria-hidden size={18} className="mr-1 inline align-[-0.2em] text-pendiente" />}{meta.en_ritmo ? "Vas en ritmo" : "Atrasado"}</p>
       </section>
 
       {serie.length > 1 && (
@@ -73,7 +73,7 @@ async function MetaPage() {
             />
             <p className="etiqueta mt-1 flex flex-wrap gap-x-4 px-2">
               <span>
-                <span className="mr-1 inline-block size-2 rounded-full bg-meta" />
+                <span className="mr-1 inline-block size-2 rounded-full bg-primary" />
                 Real
               </span>
               <span>

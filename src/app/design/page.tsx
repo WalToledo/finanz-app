@@ -75,7 +75,6 @@ export default function DesignPage() {
             <FilaLista
               key={nombre as string}
               icono={icono}
-              color={color as string}
               titulo={nombre}
               subtitulo={
                 <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted">
@@ -116,16 +115,16 @@ export default function DesignPage() {
         </section>
 
         <ListaAgrupada>
-          <FilaLista href="/personas" icono="🤝" color="var(--ingreso)" titulo="Te deben" trailing={<Monto valor="8500" moneda="ARS" tono="ingreso" tamano="sm" />} chevron />
-          <FilaLista href="/freelance" icono="🧑‍💻" color="var(--freelance)" titulo="Por cobrar" trailing={<Monto valor="150000" moneda="ARS" tono="freelance" tamano="sm" />} chevron />
-          <FilaLista href="/fijos" icono="📌" color="var(--fijo)" titulo="Fijos pendientes" trailing={<span className="text-[15px] font-medium text-fijo">1</span>} chevron />
+          <FilaLista href="/personas" icono="🤝" titulo="Te deben" trailing={<Monto valor="8500" moneda="ARS" tono="ingreso" tamano="sm" />} chevron />
+          <FilaLista href="/freelance" icono="🧑‍💻" titulo="Por cobrar" trailing={<Monto valor="150000" moneda="ARS" tono="freelance" tamano="sm" />} chevron />
+          <FilaLista href="/fijos" icono="📌" titulo="Fijos pendientes" trailing={<span className="text-[15px] font-medium text-fijo">1</span>} chevron />
         </ListaAgrupada>
 
         <ListaAgrupada titulo="Últimos movimientos">
-          <FilaLista icono="🛒" color="#16A34A" titulo="Súper Coto" subtitulo="Mercado Pago · hoy" trailing={<Monto valor="-21400" moneda="ARS" tono="gasto" tamano="sm" />} />
-          <FilaLista icono="🎉" color="#DB2777" titulo="Birra con Nico y Beto" subtitulo="Efectivo ARS · compartido" trailing={<Monto valor="-4000" moneda="ARS" tono="gasto" tamano="sm" />} />
-          <FilaLista icono="💼" color="#15803D" titulo="Sueldo" subtitulo="Efectivo USD · ayer" trailing={<Monto valor="2000" moneda="USD" tono="ingreso" tamano="sm" />} />
-          <FilaLista icono="🔁" color="#7C3AED" titulo="iCloud 50 GB" subtitulo="Mercado Pago · fijo" trailing={<Monto valor="-2181.59" moneda="ARS" tono="gasto" tamano="sm" />} />
+          <FilaLista icono="🛒" titulo="Súper Coto" subtitulo="Mercado Pago · hoy" trailing={<Monto valor="-21400" moneda="ARS" tono="gasto" tamano="sm" />} />
+          <FilaLista icono="🎉" titulo="Birra con Nico y Beto" subtitulo="Efectivo ARS · compartido" trailing={<Monto valor="-4000" moneda="ARS" tono="gasto" tamano="sm" />} />
+          <FilaLista icono="💼" titulo="Sueldo" subtitulo="Efectivo USD · ayer" trailing={<Monto valor="2000" moneda="USD" tono="ingreso" tamano="sm" />} />
+          <FilaLista icono="🔁" titulo="iCloud 50 GB" subtitulo="Mercado Pago · fijo" trailing={<Monto valor="-2181.59" moneda="ARS" tono="gasto" tamano="sm" />} />
         </ListaAgrupada>
 
         <hr className="border-border" />
@@ -175,7 +174,7 @@ export default function DesignPage() {
         <section className="space-y-3">
           <h2 className="titulo px-1">Vacío</h2>
           <div className="rounded-[var(--radius-lista)] bg-card">
-            <EstadoVacio emoji="🌱" texto="Todavía no cargaste nada este mes" accion="Cargar" href="/cargar" />
+            <EstadoVacio texto="Todavía no cargaste nada este mes" accion="Cargar" href="/cargar" />
           </div>
         </section>
       </main>

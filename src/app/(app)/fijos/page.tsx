@@ -2,15 +2,16 @@ import { EstadoVacio } from "@/components/estado-vacio";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { Monto } from "@/components/monto";
 import { fijosDelMes } from "@/lib/consultas/fijos";
+import { CheckCircle, PushPin, Warning } from "@phosphor-icons/react/ssr";
 import { obtenerUsuario } from "@/lib/sesion";
 import { conCarga } from "@/components/esqueleto";
 
 export const metadata = { title: "Gastos fijos · Finanzas" };
 
-const ESTADO: Record<string, { texto: string; clase: string; icono: string }> = {
-  pagado: { texto: "Pagado", clase: "text-ingreso", icono: "✅" },
-  vencido: { texto: "Vencido", clase: "text-gasto", icono: "⚠️" },
-  pendiente: { texto: "Pendiente", clase: "text-pendiente", icono: "📌" },
+const ESTADO: Record<string, { texto: string; clase: string; icono: React.ReactNode }> = {
+  pagado: { texto: "Pagado", clase: "text-ingreso", icono: <CheckCircle size={22} /> },
+  vencido: { texto: "Vencido", clase: "text-gasto", icono: <Warning size={22} /> },
+  pendiente: { texto: "Pendiente", clase: "text-pendiente", icono: <PushPin size={22} /> },
 };
 
 async function FijosPage() {
@@ -21,7 +22,7 @@ async function FijosPage() {
       <h1 className="titulo text-marca">Gastos fijos</h1>
       {fijos.length === 0 ? (
         <div className="rounded-[var(--radius-lista)] bg-card">
-          <EstadoVacio emoji="📌" texto="No tenés gastos fijos." accion="Volver al inicio" href="/" />
+          <EstadoVacio texto="No tenés gastos fijos." accion="Volver al inicio" href="/" />
         </div>
       ) : (
         <ListaAgrupada titulo="Este mes">
@@ -32,7 +33,6 @@ async function FijosPage() {
                 key={f.id}
                 href={f.estado === "pagado" ? undefined : `/cargar?fijo=${f.id}`}
                 icono={e.icono}
-                color="var(--fijo)"
                 titulo={f.nombre}
                 subtitulo={
                   <span className={e.clase}>

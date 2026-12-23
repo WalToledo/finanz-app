@@ -1,6 +1,6 @@
 "use client";
 
-import { Emoji } from "@/components/emoji";
+import { Briefcase, CheckCircle } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -42,13 +42,12 @@ export function Cobros({ d, hoy }: { d: DatosFreelance; hoy: string }) {
 
       <ListaAgrupada titulo="Por cobrar">
         {pendientes.length === 0 ? (
-          <li className="cuerpo px-4 py-4 text-muted-foreground">No tenés cobros pendientes <Emoji e="🎉" tamano={18} /></li>
+          <li className="cuerpo px-4 py-4 text-muted-foreground">No tenés cobros pendientes</li>
         ) : (
           pendientes.map((c) => (
             <FilaLista
               key={c.id}
-              icono="🧑‍💻"
-              color="var(--freelance)"
+              icono={<Briefcase size={22} />}
               titulo={c.trabajo}
               subtitulo={`${c.cliente} · ${formatearFecha(c.fecha)}`}
               onClick={() => setACobrar(c)}
@@ -64,8 +63,7 @@ export function Cobros({ d, hoy }: { d: DatosFreelance; hoy: string }) {
           {cobrados.map((c) => (
             <FilaLista
               key={c.id}
-              icono="✅"
-              color="var(--ingreso)"
+              icono={<CheckCircle size={22} />}
               titulo={c.trabajo}
               subtitulo={c.cliente}
               trailing={
@@ -92,7 +90,7 @@ export function Cobros({ d, hoy }: { d: DatosFreelance; hoy: string }) {
               hoy={hoy}
               onListo={(id) => {
                 setACobrar(null);
-                toast("Cobrado ✅", {
+                toast("Cobrado", {
                   duration: 8000,
                   action: { label: "Deshacer", onClick: () => deshacerCobro(id) },
                 });
@@ -111,7 +109,7 @@ export function Cobros({ d, hoy }: { d: DatosFreelance; hoy: string }) {
               hoy={hoy}
               onListo={() => {
                 setNuevo(false);
-                toast("Cobro cargado ✅");
+                toast("Cobro cargado");
                 router.refresh();
               }}
             />
@@ -162,7 +160,7 @@ function FormCobrar({
         <h2 className="etiqueta px-1">¿A qué cuenta entró?</h2>
         <div className="flex flex-wrap gap-2">
           {cuentas.map((c) => (
-            <Chip key={c.id} seleccionado={cuentaId === c.id} emoji={c.icono ?? undefined} onClick={() => setCuentaId(c.id)}>
+            <Chip key={c.id} seleccionado={cuentaId === c.id} onClick={() => setCuentaId(c.id)}>
               {c.nombre}
             </Chip>
           ))}

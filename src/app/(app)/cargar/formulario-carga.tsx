@@ -1,6 +1,6 @@
 "use client";
 
-import { Emoji } from "@/components/emoji";
+import { IconoTipo } from "@/components/icono-tipo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -166,14 +166,14 @@ export function FormularioCarga({
       const r = await hacerArqueo(datos);
       setEnviando(false);
       if (!r.ok) return void toast.error(r.error);
-      toast(Number(r.dato) === 0 ? "Coincide, no hay nada que ajustar ✅" : `Arqueo guardado: ajuste de ${formatearMonto(r.dato, monedaActual)}`);
+      toast(Number(r.dato) === 0 ? "Coincide, no hay nada que ajustar" : `Arqueo guardado: ajuste de ${formatearMonto(r.dato, monedaActual)}`);
       return router.push("/");
     }
     if (edicion) {
       const r = await editar(edicion.id, datos);
       setEnviando(false);
       if (!r.ok) return void toast.error(r.error);
-      toast("Guardado ✅");
+      toast("Guardado");
       return router.push(edicion.volverA);
     }
     clave.current ??= crypto.randomUUID();
@@ -181,7 +181,7 @@ export function FormularioCarga({
     setEnviando(false);
     if (!r.ok) return void toast.error(r.error);
     if (cuentaId) localStorage.setItem(claveCuenta(tipo), cuentaId);
-    toast("Cargado ✅", {
+    toast("Cargado", {
       duration: 8000, // tiempo de sobra para "Deshacer"
       action: {
         label: "Deshacer",
@@ -237,7 +237,7 @@ export function FormularioCarga({
               tipo === t.tipo ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
             )}
           >
-            <Emoji e={t.emoji} tamano={24} />
+            <IconoTipo tipo={t.tipo} size={24} />
             {t.nombre}
           </button>
         ))}
@@ -257,7 +257,7 @@ export function FormularioCarga({
         <Campo titulo="¿Es un gasto fijo?">
           <FilaChips>
             {c.fijos.map((f) => (
-              <Chip key={f.id} seleccionado={fijoId === f.id} onClick={() => elegirFijo(f.id)} emoji="📌">
+              <Chip key={f.id} seleccionado={fijoId === f.id} onClick={() => elegirFijo(f.id)}>
                 {f.nombre}
               </Chip>
             ))}
@@ -269,7 +269,7 @@ export function FormularioCarga({
         <Campo titulo={tipo === "transferencia" ? "Desde" : tipo === "arqueo" ? "Qué cuenta contaste" : "Cuenta"}>
           <FilaChips>
             {c.cuentas.map((x) => (
-              <Chip key={x.id} seleccionado={cuentaId === x.id} emoji={x.icono ?? undefined} onClick={() => {
+              <Chip key={x.id} seleccionado={cuentaId === x.id} onClick={() => {
                   setCuentaId(x.id);
                   setCuentaElegida(true);
                 }}>
@@ -304,7 +304,7 @@ export function FormularioCarga({
               {c.cuentas
                 .filter((x) => x.id !== cuentaId)
                 .map((x) => (
-                  <Chip key={x.id} seleccionado={destinoId === x.id} emoji={x.icono ?? undefined} onClick={() => setDestinoId(x.id)}>
+                  <Chip key={x.id} seleccionado={destinoId === x.id} onClick={() => setDestinoId(x.id)}>
                     {x.nombre}
                   </Chip>
                 ))}

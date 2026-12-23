@@ -3,16 +3,16 @@ import { centavos, deCentavos, type TipoCarga } from "@/lib/validaciones";
 
 // Fuera del componente de cliente: las páginas (servidor) también lo usan.
 export type TipoUI = TipoCarga | "arqueo";
-export const TIPOS: { tipo: TipoUI; nombre: string; emoji: string }[] = [
-  { tipo: "gasto", nombre: "Gasto", emoji: "💸" },
-  { tipo: "gasto_compartido", nombre: "Compartido", emoji: "👥" },
-  { tipo: "ingreso", nombre: "Ingreso", emoji: "💰" },
-  { tipo: "transferencia", nombre: "Transferencia", emoji: "🔄" },
-  { tipo: "preste", nombre: "Presté", emoji: "📤" },
-  { tipo: "me_devolvieron", nombre: "Me devolvieron", emoji: "📥" },
-  { tipo: "debo", nombre: "Debo", emoji: "🧾" },
-  { tipo: "le_pague", nombre: "Le pagué", emoji: "🤝" },
-  { tipo: "arqueo", nombre: "Arqueo", emoji: "⚖️" },
+export const TIPOS: { tipo: TipoUI; nombre: string }[] = [
+  { tipo: "gasto", nombre: "Gasto" },
+  { tipo: "gasto_compartido", nombre: "Compartido" },
+  { tipo: "ingreso", nombre: "Ingreso" },
+  { tipo: "transferencia", nombre: "Transferencia" },
+  { tipo: "preste", nombre: "Presté" },
+  { tipo: "me_devolvieron", nombre: "Me devolvieron" },
+  { tipo: "debo", nombre: "Debo" },
+  { tipo: "le_pague", nombre: "Le pagué" },
+  { tipo: "arqueo", nombre: "Arqueo" },
 ];
 export const esTipoUI = (t: unknown): t is TipoUI => TIPOS.some((x) => x.tipo === t);
 

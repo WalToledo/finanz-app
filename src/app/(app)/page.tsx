@@ -1,7 +1,8 @@
-import { Emoji } from "@/components/emoji";
+import { Briefcase, CheckCircle, Handshake, PushPin, Warning } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { Monto, type Tono } from "@/components/monto";
-import { ICONO_TIPO, NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
+import { iconoMovimiento } from "@/components/icono-tipo";
+import { NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
 import { ListaAgrupada, FilaLista } from "@/components/lista-agrupada";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { Button } from "@/components/ui/button";
@@ -42,9 +43,8 @@ async function InicioPage() {
 
 function SinDatos() {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lista)] bg-card px-6 py-10 text-center">
-      <Emoji e="🌱" tamano={48} />
-      <p className="cuerpo max-w-[26ch] text-muted-foreground">Todavía no tenés cuentas cargadas.</p>
+    <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lista)] bg-card px-6 py-6 text-center">
+      <p className="cuerpo text-muted-foreground">Todavía no tenés cuentas cargadas.</p>
       <form action={cargarDatosIniciales}>
         <Button type="submit" className="presionable h-11 rounded-[var(--radius-boton)] px-5 text-[15px]">
           Cargar mis datos iniciales
@@ -73,9 +73,7 @@ function Contenido({ d }: { d: DatosInicio }) {
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
           {d.cuentas.map((c) => (
             <div key={c.cuenta_id} className="shrink-0 rounded-[var(--radius-boton)] bg-card px-3.5 py-2.5">
-              <p className="etiqueta">
-                {c.icono && <Emoji e={c.icono} tamano={16} />} {c.nombre}
-              </p>
+              <p className="etiqueta">{c.nombre}</p>
               <Monto valor={c.saldo ?? "0"} moneda={c.moneda as Moneda} tamano="sm" />
             </div>
           ))}
@@ -92,7 +90,7 @@ function Contenido({ d }: { d: DatosInicio }) {
         <ListaAgrupada>
           {d.mes.length === 0 ? (
             <li>
-              <EstadoVacio emoji="🌱" texto="Todavía no cargaste nada este mes." accion="Cargar" href="/cargar" />
+              <EstadoVacio texto="Todavía no cargaste nada este mes." accion="Cargar" href="/cargar" />
             </li>
           ) : (
             <>
@@ -112,7 +110,6 @@ function Contenido({ d }: { d: DatosInicio }) {
                 <FilaLista
                   key={c.categoria_id}
                   icono={c.icono}
-                  color={c.color ?? undefined}
                   titulo={c.nombre}
                   subtitulo={
                     <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted">
@@ -120,7 +117,7 @@ function Contenido({ d }: { d: DatosInicio }) {
                         className="block h-full rounded-full"
                         style={{
                           width: `${c.pct}%`,
-                          background: c.color ?? "var(--muted-foreground)",
+                          background: "var(--primary)",
                         }}
                       />
                     </span>
@@ -138,26 +135,23 @@ function Contenido({ d }: { d: DatosInicio }) {
       <ListaAgrupada>
         <FilaLista
           href="/personas"
-          icono="🤝"
-          color="var(--ingreso)"
+          icono={<Handshake size={22} />}
           titulo="Te deben"
           trailing={<Montos filas={d.teDeben} tono="ingreso" />}
           chevron
         />
         <FilaLista
           href="/freelance"
-          icono="🧑‍💻"
-          color="var(--freelance)"
+          icono={<Briefcase size={22} />}
           titulo="Por cobrar"
           trailing={<Montos filas={d.porCobrar} tono="freelance" />}
           chevron
         />
         <FilaLista
           href="/fijos"
-          icono="📌"
-          color="var(--fijo)"
+          icono={<PushPin size={22} />}
           titulo="Fijos pendientes"
-          trailing={<span className="text-[15px] font-medium text-fijo tabular-nums">{d.fijosPendientes}</span>}
+          trailing={<span className="text-[15px] font-medium tabular-nums">{d.fijosPendientes}</span>}
           chevron
         />
       </ListaAgrupada>
@@ -171,7 +165,7 @@ function Contenido({ d }: { d: DatosInicio }) {
         </div>
         {d.ultimos.length === 0 ? (
           <div className="rounded-[var(--radius-lista)] bg-card">
-            <EstadoVacio emoji="🧾" texto="Acá vas a ver lo último que cargues." accion="Cargar" href="/cargar" />
+            <EstadoVacio texto="Acá vas a ver lo último que cargues." accion="Cargar" href="/cargar" />
           </div>
         ) : (
           <ListaAgrupada>
@@ -181,8 +175,7 @@ function Contenido({ d }: { d: DatosInicio }) {
                 <FilaLista
                   key={m.id}
                   href={`/movimientos/${m.id}`}
-                  icono={m.icono ?? ICONO_TIPO[m.tipo] ?? "•"}
-                  color={m.color ?? undefined}
+                  icono={iconoMovimiento(m)}
                   titulo={m.detalle ?? m.categoria ?? NOMBRE_TIPO[m.tipo] ?? m.tipo}
                   subtitulo={[m.cuenta, formatearFecha(m.fecha)].filter(Boolean).join(" · ")}
                   trailing={<Monto valor={valor} moneda={m.moneda} tono={tono} tamano="sm" />}
@@ -210,7 +203,7 @@ function Meta({ meta }: { meta: NonNullable<DatosInicio["meta"]> }) {
         className="block rounded-[var(--radius-lista)] bg-card p-4 transition-colors active:bg-muted/70"
       >
         <div className="flex items-baseline gap-1.5">
-          <Monto valor={meta.ahorrado ?? "0"} moneda={moneda} tono="meta" tamano="lg" />
+          <Monto valor={meta.ahorrado ?? "0"} moneda={moneda} tamano="lg" />
           <span className="etiqueta">
             de <Monto valor={meta.objetivo ?? "0"} moneda={moneda} tamano="sm" className="text-muted-foreground" />
           </span>
@@ -223,10 +216,10 @@ function Meta({ meta }: { meta: NonNullable<DatosInicio["meta"]> }) {
           aria-valuemax={100}
           aria-label="Progreso de la meta"
         >
-          <div className="h-full rounded-full bg-meta" style={{ width: `${Math.max(pct, 1)}%` }} />
+          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(pct, 1)}%` }} />
         </div>
         <p className="mt-2.5 text-[15px]">
-          <Emoji e={meta.en_ritmo ? "✅" : "⚠️"} tamano={16} /> {meta.en_ritmo ? "Vas en ritmo" : "Atrasado"}
+          {meta.en_ritmo ? <CheckCircle aria-hidden size={18} className="mr-1 inline align-[-0.2em]" /> : <Warning aria-hidden size={18} className="mr-1 inline align-[-0.2em] text-pendiente" />}{meta.en_ritmo ? "Vas en ritmo" : "Atrasado"}
           {meta.necesario_mensual && (
             <span className="text-muted-foreground">
               {" · necesitás "}

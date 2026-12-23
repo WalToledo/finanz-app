@@ -23,7 +23,6 @@ export function ListaAgrupada({
 
 export function FilaLista({
   icono,
-  color,
   titulo,
   subtitulo,
   trailing,
@@ -32,8 +31,6 @@ export function FilaLista({
   chevron = false,
 }: {
   icono?: React.ReactNode;
-  /** Color de la categoría (hex): tiñe el fondo del ícono. */
-  color?: string;
   titulo: React.ReactNode;
   subtitulo?: React.ReactNode;
   trailing?: React.ReactNode;
@@ -44,11 +41,7 @@ export function FilaLista({
   const contenido = (
     <>
       {icono && (
-        <span
-          aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-[10px] text-lg"
-          style={{ background: `color-mix(in srgb, ${color ?? "var(--muted-foreground)"} 15%, transparent)` }}
-        >
+        <span aria-hidden className="grid size-6 shrink-0 place-items-center text-muted-foreground">
           {conEmoji(icono, 22)}
         </span>
       )}

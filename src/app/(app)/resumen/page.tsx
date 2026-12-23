@@ -1,3 +1,4 @@
+import { CurrencyDollar } from "@phosphor-icons/react/ssr";
 import { EstadoVacio } from "@/components/estado-vacio";
 import { GraficoDona, GraficoMeses } from "@/components/graficos";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
@@ -32,7 +33,7 @@ async function ResumenPage({ searchParams }: PageProps<"/resumen">) {
 
       {d.totales.length === 0 ? (
         <div className="rounded-[var(--radius-lista)] bg-card">
-          <EstadoVacio emoji="📊" texto="No hay movimientos en este mes." accion="Cargar" href="/cargar" />
+          <EstadoVacio texto="No hay movimientos en este mes." accion="Cargar" href="/cargar" />
         </div>
       ) : (
         d.totales.map((t) => <Totales key={t.moneda} t={t} mesAnterior={mesAnterior} />)
@@ -41,8 +42,7 @@ async function ResumenPage({ searchParams }: PageProps<"/resumen">) {
       {d.ahorroUsd !== null && (
         <ListaAgrupada>
           <FilaLista
-            icono="💲"
-            color="var(--meta)"
+            icono={<CurrencyDollar size={22} />}
             titulo="Ahorro en dólares"
             subtitulo="Cuánto crecieron tus cuentas en US$"
             trailing={
@@ -72,7 +72,6 @@ async function ResumenPage({ searchParams }: PageProps<"/resumen">) {
                 key={c.categoria_id}
                 href={`/movimientos?grupo=gastos${mes === esteMes ? "" : `&mes=${mes}`}`}
                 icono={c.icono}
-                color={c.color ?? undefined}
                 titulo={c.nombre}
                 trailing={<Monto valor={c.total ?? "0"} moneda={moneda} tamano="sm" />}
               />
@@ -87,7 +86,6 @@ async function ResumenPage({ searchParams }: PageProps<"/resumen">) {
             <FilaLista
               key={`${f.categoria_id}-${f.moneda}`}
               icono={f.icono}
-              color={f.color ?? undefined}
               titulo={f.nombre}
               trailing={<Monto valor={f.total ?? "0"} moneda={f.moneda as Moneda} tono="ingreso" tamano="sm" />}
             />

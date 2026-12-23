@@ -6,7 +6,8 @@ import { cuentasFiltro, GRUPOS, listarMovimientos, type FilaMovimiento, type Gru
 import { SelectorMes } from "@/components/selector-mes";
 import { hoyAR, mesDeQuery, moverMes } from "@/lib/fecha";
 import { formatearFecha } from "@/lib/formato";
-import { ICONO_TIPO, NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
+import { iconoMovimiento } from "@/components/icono-tipo";
+import { NOMBRE_TIPO, montoVisible } from "@/lib/movimientos";
 import { obtenerUsuario } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
 import { conCarga } from "@/components/esqueleto";
@@ -81,7 +82,7 @@ async function MovimientosPage({ searchParams }: PageProps<"/movimientos">) {
 
       {movimientos.length === 0 ? (
         <div className="rounded-[var(--radius-lista)] bg-card">
-          <EstadoVacio emoji="🧾" texto="No hay movimientos acá." accion="Cargar" href="/cargar" />
+          <EstadoVacio texto="No hay movimientos acá." accion="Cargar" href="/cargar" />
         </div>
       ) : (
         [...porDia].map(([fecha, filas]) => (
@@ -96,8 +97,7 @@ async function MovimientosPage({ searchParams }: PageProps<"/movimientos">) {
                 <FilaLista
                   key={m.id}
                   href={`/movimientos/${m.id}`}
-                  icono={m.icono ?? ICONO_TIPO[m.tipo] ?? "•"}
-                  color={m.color ?? undefined}
+                  icono={iconoMovimiento(m)}
                   titulo={m.detalle ?? m.categoria ?? NOMBRE_TIPO[m.tipo] ?? m.tipo}
                   subtitulo={sub}
                   trailing={<Monto valor={valor} moneda={m.moneda} tono={tono} tamano="sm" />}

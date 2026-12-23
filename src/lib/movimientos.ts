@@ -3,16 +3,6 @@ import type { Tono } from "@/components/monto";
 const SALE = new Set(["gasto", "gasto_compartido", "preste", "le_pague", "debo"]);
 const ENTRA = new Set(["ingreso", "me_devolvieron"]);
 
-export const ICONO_TIPO: Record<string, string> = {
-  saldo_inicial: "🏁",
-  transferencia: "🔄",
-  preste: "🤝",
-  me_devolvieron: "🤝",
-  le_pague: "🤝",
-  debo: "🤝",
-  ajuste: "⚖️",
-};
-
 export const NOMBRE_TIPO: Record<string, string> = {
   gasto: "Gasto",
   gasto_compartido: "Gasto compartido",

@@ -1,6 +1,7 @@
 "use client";
 
-import { Emoji } from "@/components/emoji";
+import { PencilSimple } from "@phosphor-icons/react";
+import { IconoTipo } from "@/components/icono-tipo";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -105,7 +106,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
     const r = await registrarVarios(items.map((i) => ({ datos: i.datos, clave: i.clave })));
     setGuardando(false);
     if (!r.ok) return void toast.error(r.error);
-    toast(r.dato.length === 1 ? "Cargado ✅" : `Cargados ${r.dato.length} ✅`, {
+    toast(r.dato.length === 1 ? "Cargado" : `Cargados ${r.dato.length}`, {
       duration: 8000,
       action: {
         label: "Deshacer",
@@ -193,7 +194,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
                         actual ? "border-pendiente text-pendiente" : "border-border bg-card",
                       )}
                     >
-                      <Emoji e={t.emoji} tamano={16} />
+                      <IconoTipo tipo={t.tipo} size={16} />
                       {t.nombre}
                     </button>
                   );
@@ -251,7 +252,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
           />
         </label>
         <button type="button" onClick={() => setEscribiendo((v) => !v)} aria-label="Escribir en vez de hablar" className="presionable h-12 rounded-[var(--radius-boton)] border border-border bg-card px-4 text-[15px] font-medium">
-          <Emoji e="✍️" tamano={22} />
+          <PencilSimple aria-hidden size={22} />
         </button>
       </div>
       {escribiendo && (

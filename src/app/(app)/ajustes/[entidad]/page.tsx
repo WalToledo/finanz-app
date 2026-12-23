@@ -50,7 +50,6 @@ async function configuracion(entidad: Entidad, userId: string) {
           id: c.id,
           titulo: c.nombre,
           subtitulo: c.moneda === "USD" ? "Dólares" : "Pesos",
-          icono: c.icono ?? "🏦",
           valores: { nombre: c.nombre, icono: c.icono ?? "", moneda: c.moneda, orden: String(c.orden) },
         })),
       };
@@ -72,7 +71,6 @@ async function configuracion(entidad: Entidad, userId: string) {
           titulo: c.nombre,
           subtitulo: c.tipo === "gasto" ? "Gasto" : "Ingreso",
           icono: c.icono ?? "•",
-          color: c.color ?? undefined,
           valores: { nombre: c.nombre, tipo: c.tipo, icono: c.icono ?? "", color: c.color ?? "", orden: String(c.orden) },
         })),
       };
@@ -87,7 +85,7 @@ async function configuracion(entidad: Entidad, userId: string) {
         nuevo: entidad === "personas" ? "+ Nueva persona" : "+ Nuevo cliente",
         textoArchivar: entidad === "personas" ? "Archivar persona" : "Borrar cliente",
         campos: [{ nombre: "nombre", etiqueta: "Nombre", tipo: "texto" }],
-        filas: filas.map((p) => ({ id: p.id, titulo: p.nombre, icono: entidad === "personas" ? "🙂" : "🧑‍💻", valores: { nombre: p.nombre } })),
+        filas: filas.map((p) => ({ id: p.id, titulo: p.nombre, valores: { nombre: p.nombre } })),
       };
     }
     case "fijos": {
@@ -119,7 +117,6 @@ async function configuracion(entidad: Entidad, userId: string) {
           subtitulo: [f.monto_aprox && formatearMonto(f.monto_aprox, (f.moneda ?? "ARS") as Moneda), f.dia_pago && `día ${f.dia_pago}`, f.cuenta]
             .filter(Boolean)
             .join(" · "),
-          icono: "📌",
           color: "var(--fijo)",
           valores: {
             nombre: f.nombre,
@@ -149,7 +146,6 @@ async function configuracion(entidad: Entidad, userId: string) {
                 id: m.id,
                 titulo: `${m.nombre}: ${formatearMonto(m.objetivo, m.moneda)}`,
                 subtitulo: `Hasta el ${formatearFecha(m.fecha_limite)}`,
-                icono: "🎯",
                 color: "var(--meta)",
                 valores: {
                   nombre: m.nombre,

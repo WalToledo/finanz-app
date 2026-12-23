@@ -114,7 +114,7 @@ export function GraficoMeta({
         domain={[0, (max: number) => Math.max(max, Number(objetivo))]}
       />
       <Tooltip {...tooltip} formatter={(v) => formatearMonto(Number(v), moneda)} />
-      <ReferenceLine y={Number(objetivo)} stroke="var(--meta)" strokeDasharray="4 4" />
+      <ReferenceLine y={Number(objetivo)} stroke="var(--primary)" strokeDasharray="4 4" />
       <Line
         dataKey="Plan"
         stroke="var(--muted-foreground)"
@@ -137,9 +137,9 @@ export function GraficoMeta({
       )}
       <Line
         dataKey="Real"
-        stroke="var(--meta)"
+        stroke="var(--primary)"
         strokeWidth={2.5}
-        dot={{ r: 3, fill: "var(--meta)" }}
+        dot={{ r: 3, fill: "var(--primary)" }}
         connectNulls
         isAnimationActive={false}
       />

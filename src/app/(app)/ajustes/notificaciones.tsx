@@ -1,6 +1,6 @@
 "use client";
 
-import { Emoji } from "@/components/emoji";
+import { Bell } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ListaAgrupada } from "@/components/lista-agrupada";
@@ -48,7 +48,7 @@ export function Notificaciones() {
         return void toast.error(r.error);
       }
       setEstado("activas");
-      toast("Notificaciones activadas ✅");
+      toast("Notificaciones activadas");
     } catch (e) {
       console.error(e);
       toast.error("No se pudieron activar.");
@@ -90,7 +90,7 @@ export function Notificaciones() {
       {estado === "apagadas" && (
         <li className="border-t border-border">
           <button type="button" onClick={activar} disabled={ocupado} className={`${boton} text-primary`}>
-            <Emoji e="🔔" tamano={18} className="mr-1.5" />Activar notificaciones
+            <Bell aria-hidden size={20} className="mr-1.5" />Activar notificaciones
           </button>
         </li>
       )}

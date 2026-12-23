@@ -18,7 +18,7 @@ async function PersonasPage() {
       <h1 className="titulo text-marca">Personas</h1>
       {filas.length === 0 ? (
         <div className="rounded-[var(--radius-lista)] bg-card">
-          <EstadoVacio emoji="🤝" texto="Nadie te debe y no le debés a nadie." accion="Cargar" href="/cargar?tipo=preste" />
+          <EstadoVacio texto="Nadie te debe y no le debés a nadie." accion="Cargar" href="/cargar?tipo=preste" />
         </div>
       ) : (
         <>
@@ -28,9 +28,7 @@ async function PersonasPage() {
                 <FilaLista
                   key={f.persona_id + f.moneda}
                   href={`/personas/${f.persona_id}`}
-                  icono="🤝"
-                  color="var(--ingreso)"
-                  titulo={f.nombre}
+                                    titulo={f.nombre}
                   trailing={<Monto valor={f.saldo} moneda={f.moneda} tono="ingreso" tamano="sm" />}
                   chevron
                 />
@@ -43,9 +41,7 @@ async function PersonasPage() {
                 <FilaLista
                   key={f.persona_id + f.moneda}
                   href={`/personas/${f.persona_id}`}
-                  icono="🧾"
-                  color="var(--gasto)"
-                  titulo={f.nombre}
+                                    titulo={f.nombre}
                   trailing={<Monto valor={f.saldo.replace("-", "")} moneda={f.moneda} tono="gasto" tamano="sm" />}
                   chevron
                 />

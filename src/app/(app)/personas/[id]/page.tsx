@@ -1,4 +1,3 @@
-import { Emoji } from "@/components/emoji";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaretLeft } from "@phosphor-icons/react/ssr";
@@ -7,7 +6,8 @@ import { Monto } from "@/components/monto";
 import { Button } from "@/components/ui/button";
 import { persona } from "@/lib/consultas/personas";
 import { formatearFecha } from "@/lib/formato";
-import { ICONO_TIPO, NOMBRE_TIPO } from "@/lib/movimientos";
+import { iconoMovimiento } from "@/components/icono-tipo";
+import { NOMBRE_TIPO } from "@/lib/movimientos";
 import { obtenerUsuario } from "@/lib/sesion";
 import { conCarga } from "@/components/esqueleto";
 
@@ -34,7 +34,7 @@ async function PersonaPage({ params }: PageProps<"/personas/[id]">) {
 
       <section className="space-y-3 rounded-[var(--radius-lista)] bg-card p-4">
         {pendientes.length === 0 ? (
-          <p className="cuerpo">Están a mano <Emoji e="✅" tamano={18} /></p>
+          <p className="cuerpo">Están a mano</p>
         ) : (
           pendientes.map((s) => {
             const teDebe = Number(s.saldo) > 0;
@@ -59,8 +59,7 @@ async function PersonaPage({ params }: PageProps<"/personas/[id]">) {
           <FilaLista
             key={m.id}
             href={`/movimientos/${m.id}`}
-            icono={m.icono ?? ICONO_TIPO[m.tipo] ?? "•"}
-            color={m.color ?? undefined}
+            icono={iconoMovimiento(m)}
             titulo={m.detalle ?? m.categoria ?? NOMBRE_TIPO[m.tipo]}
             subtitulo={`${NOMBRE_TIPO[m.tipo]} · ${formatearFecha(m.fecha)}`}
             trailing={

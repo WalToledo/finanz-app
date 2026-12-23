@@ -21,7 +21,6 @@ async function FreelancePage() {
             <FilaLista
               key={r.nombre + r.moneda}
               icono={String(i + 1)}
-              color="var(--freelance)"
               titulo={r.nombre}
               trailing={<Monto valor={r.total} moneda={r.moneda} tamano="sm" />}
             />

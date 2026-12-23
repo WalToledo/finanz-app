@@ -54,7 +54,7 @@ export function Abm({
     const r = await guardarCatalogo(entidad, editando.id, datos);
     setGuardando(false);
     if (!r.ok) return void toast.error(r.error);
-    toast("Guardado ✅");
+    toast("Guardado");
     setEditando(null);
     router.refresh();
   }
@@ -85,7 +85,6 @@ export function Abm({
             <FilaLista
               key={f.id}
               icono={f.icono}
-              color={f.color}
               titulo={f.titulo}
               subtitulo={f.subtitulo}
               onClick={() => setEditando({ id: f.id, valores: f.valores })}

@@ -92,9 +92,9 @@
   --ingreso: #15803d;
   --gasto: #b91c1c;
   --pendiente: #b45309;
-  --freelance: #7c3aed;
-  --meta: #a16207;
-  --fijo: #be185d;
+  --freelance: var(--foreground);
+  --meta: var(--foreground);
+  --fijo: var(--foreground);
 
   --chart-1: #0f766e;
   --chart-2: #7c3aed;
@@ -140,9 +140,9 @@
     --ingreso: #4ade80;
     --gasto: #f87171;
     --pendiente: #fbbf24;
-    --freelance: #a78bfa;
-    --meta: #facc15;
-    --fijo: #f472b6;
+    --freelance: var(--foreground);
+    --meta: var(--foreground);
+    --fijo: var(--foreground);
 
     --chart-1: #2dd4bf;
     --chart-2: #a78bfa;

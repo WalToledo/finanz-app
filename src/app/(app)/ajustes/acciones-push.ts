@@ -37,7 +37,7 @@ export async function desuscribirPush(endpoint: string): Promise<Resultado<null>
 export async function probarPush(): Promise<Resultado<number>> {
   const { id: userId } = await obtenerUsuario();
   try {
-    const n = await enviarAUsuario(userId, { titulo: "Finanzas", cuerpo: "Las notificaciones andan ✅", url: "/ajustes", tag: "prueba" });
+    const n = await enviarAUsuario(userId, { titulo: "Finanzas", cuerpo: "Las notificaciones andan", url: "/ajustes", tag: "prueba" });
     return n > 0 ? { ok: true, dato: n } : { ok: false, error: "No hay dispositivos activos." };
   } catch (e) {
     return aError(e);

@@ -29,12 +29,8 @@ export function GrillaCategorias({
               aria-hidden
               className={cn(
                 "grid size-13 place-items-center rounded-full text-2xl ring-offset-2 ring-offset-background",
-                activa && "ring-2",
+                activa ? "bg-muted ring-2 ring-primary" : "bg-muted/50",
               )}
-              style={{
-                background: `color-mix(in srgb, ${c.color} ${activa ? 28 : 15}%, transparent)`,
-                ["--tw-ring-color" as string]: c.color,
-              }}
             >
               {c.icono}
             </span>
