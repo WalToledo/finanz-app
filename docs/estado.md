@@ -34,7 +34,7 @@ Al terminar cada cambio: `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm ru
 
 ## Datos útiles
 
-- Vercel: proyecto `finanzas` (región `gru1`), conectado al repo privado `WalToledo/finanzas`.
+- Vercel: proyecto `finanzas` (región `gru1`), conectado al repo público `WalToledo/finanz-app` (datos personales reemplazados por genéricos en todo el historial).
 - Base: Neon `finanzas-db` (Vercel Marketplace). `npm run db:migrar` usa `DATABASE_URL_UNPOOLED` de `.env.local`; después `npm run db:tipos`.
 - Google Cloud: proyecto `finanzas-518518`, cliente OAuth "Finanzas web" en modo Testing (Walter es el usuario de prueba). Redirects: `http://localhost:3000/api/auth/callback/google` y el de producción.
 - Variables ya cargadas en Vercel y `.env.local`: base, Better Auth, Google, `ALLOWED_EMAIL`. En `.env.local` también VAPID y `CRON_SECRET` (faltan en Vercel). Falta en los dos: `GEMINI_API_KEY`.
