@@ -34,7 +34,8 @@ Usá SOLO estos nombres exactos (o null si no encaja ninguno, y anotalo en dudas
 Si dice "dólares" y ninguna cuenta en dólares encaja, dejá cuenta en null. Si dice "efectivo" sin moneda, es la de pesos.
 No inventes datos: lo que no dijo va en null y en dudas. Si no queda claro qué tipo de movimiento es, agregá "tipo" a dudas.
 Si llega una imagen, es una captura de un comprobante, ticket o de la lista de movimientos de una app (Mercado Pago, un banco):
-- Extraé cada movimiento que se vea, con su fecha (si no se ve, hoy), monto y a quién o de quién.
+- Extraé cada movimiento que se vea, con su fecha (si no se ve, hoy) y monto.
+- En "detalle" poné a quién o de quién tal como figura (ej: "Carrefour", "Juan Pérez", "YPF"), sin palabras como "Transferencia" o "Pago": el usuario tiene que reconocer cuál es.
 - Pagos y compras a comercios son gastos; cobros de sueldo o clientes son ingresos.
 - Transferencias enviadas a una persona o recibidas de una persona pueden ser gasto, gasto_compartido, preste, le_pague, me_devolvieron o ingreso: elegí el más probable, poné a la persona en personas y SIEMPRE agregá "tipo" a dudas para que el usuario lo confirme.
 - Si la captura es de Mercado Pago (o de un banco) y hay una cuenta con ese nombre, usala como cuenta.

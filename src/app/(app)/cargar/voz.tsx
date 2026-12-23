@@ -8,7 +8,7 @@ import { Camera, Microphone, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import type { Borrador } from "@/lib/borradores";
 import type { Catalogos } from "@/lib/consultas/catalogos";
-import { formatearMonto, type Moneda } from "@/lib/formato";
+import { formatearFecha, formatearMonto, type Moneda } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { deshacer } from "./acciones";
 import { interpretarCarga, registrarVarios } from "./acciones-voz";
@@ -151,7 +151,9 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
         </header>
         {transcripcion && <p className="cuerpo text-muted-foreground">“{transcripcion}”</p>}
         <ul className="space-y-4">
-          {items.map((it, i) => (
+          {items.map((it, i) => {
+            const r = resumen(it.datos, c);
+            return (
             <li key={it.clave}>
               <div
                 className={cn(
@@ -159,17 +161,13 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
                   it.error || it.dudas.length ? "border-pendiente" : "border-transparent",
                 )}
               >
+                {/* Lo que falta lo marca el borde ámbar; el texto es para reconocer cuál movimiento es. */}
                 <button type="button" onClick={() => setEditando({ i })} className="min-w-0 flex-1 py-3 text-left">
-                  <span className="block truncate text-[15px] font-medium">{resumen(it.datos, c)}</span>
-                  <span className={cn("etiqueta block truncate", (it.error || it.dudas.length > 0) && "text-pendiente")}>
-                    {it.error
-                      ? `${it.error} Tocá para completar.`
-                      : dudaTipo(it)
-                        ? "¿Qué fue? Elegilo abajo."
-                        : it.dudas.length
-                          ? `Revisá: ${it.dudas.join(", ")}`
-                          : "Tocá para corregir"}
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="truncate text-[15px] font-medium">{r.titulo}</span>
+                    <span className="shrink-0 text-[15px] font-semibold tabular-nums">{r.monto}</span>
                   </span>
+                  <span className="etiqueta block truncate text-muted-foreground">{r.datos}</span>
                 </button>
                 <button type="button" aria-label="Descartar" onClick={() => setItems(items.filter((_, j) => j !== i))} className="presionable grid size-11 shrink-0 place-items-center text-muted-foreground">
                   <X className="size-5" />
@@ -201,7 +199,8 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
                 })}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
         <div className="material pb-seguro fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-[var(--barra)] backdrop-blur-xl">
           <div className="mx-auto max-w-[430px] px-4 py-3">
@@ -294,21 +293,17 @@ async function achicar(archivo: File): Promise<Blob> {
   return new Promise((ok, mal) => lienzo.toBlob((b) => (b ? ok(b) : mal(new Error("toBlob"))), "image/jpeg", 0.8));
 }
 
-/** "Presté · $ 1.000 · Mercado Pago · Nico" */
+/** Tarjeta de un borrador: a quién / de quién (o en qué), el monto, y "22/12/2026 · Mercado Pago · Súper". */
 function resumen(d: Record<string, unknown>, c: Catalogos) {
   const cuenta = c.cuentas.find((x) => x.id === d.cuenta_id);
   const moneda = ((d.tipo === "debo" ? d.moneda : cuenta?.moneda) ?? "ARS") as Moneda;
   const refs = (Array.isArray(d.personas) ? d.personas : d.persona ? [d.persona] : []) as { id?: string; nombre?: string }[];
   const personas = refs.map((r) => (r.id ? c.personas.find((p) => p.id === r.id)?.nombre : r.nombre)).filter(Boolean);
   const categoria = c.categorias.find((x) => x.id === d.categoria_id)?.nombre;
-  return [
-    TIPOS.find((t) => t.tipo === d.tipo)?.nombre ?? String(d.tipo),
-    typeof d.monto === "string" ? formatearMonto(d.monto, moneda) : "¿monto?",
-    cuenta?.nombre,
-    categoria,
-    personas.join(", "),
-    typeof d.detalle === "string" ? d.detalle : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const detalle = typeof d.detalle === "string" ? d.detalle : null;
+  return {
+    titulo: [...new Set([personas.join(", "), detalle].filter(Boolean))].join(" · ") || categoria || (TIPOS.find((t) => t.tipo === d.tipo)?.nombre ?? "Movimiento"),
+    monto: typeof d.monto === "string" ? formatearMonto(d.monto, moneda) : "¿monto?",
+    datos: [typeof d.fecha === "string" ? formatearFecha(d.fecha) : null, cuenta?.nombre, categoria].filter(Boolean).join(" · "),
+  };
 }
