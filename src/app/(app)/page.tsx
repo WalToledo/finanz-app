@@ -135,8 +135,6 @@ function Contenido({ d }: { d: DatosInicio }) {
         </ListaAgrupada>
       </section>
 
-      {d.meta && <Meta meta={d.meta} />}
-
       <ListaAgrupada>
         <FilaLista
           href="/personas"
@@ -160,6 +158,8 @@ function Contenido({ d }: { d: DatosInicio }) {
           chevron
         />
       </ListaAgrupada>
+
+      {d.meta && <Meta meta={d.meta} />}
 
       <section>
         <div className="mb-2 flex items-baseline justify-between px-4">
