@@ -43,19 +43,14 @@ Si llega una imagen, es una captura de un comprobante, ticket o de la lista de m
 - En "transcripcion" poné una línea corta de qué se ve (ej: "Comprobante de Mercado Pago: pago a Carrefour").`;
 }
 
-/** Manda el audio, la captura o el texto a Gemini y devuelve los movimientos que entendió, ya validados en forma. */
-export async function interpretar(entrada: { audio?: Archivo; imagen?: Archivo; texto?: string }, c: Contexto): Promise<SalidaVoz> {
+/** Un pedido a Gemini con salida JSON: prueba los modelos en orden y devuelve el JSON ya parseado (sin validar). */
+async function pedir(sistema: string, partes: object[], esquema: Record<string, unknown>): Promise<unknown> {
   const clave = process.env.GEMINI_API_KEY;
   if (!clave) throw new Error("Falta GEMINI_API_KEY.");
-  const partes: object[] = [];
-  const archivo = entrada.audio ?? entrada.imagen;
-  if (archivo) partes.push({ inline_data: { mime_type: archivo.tipo, data: archivo.datos.toString("base64") } });
-  partes.push({ text: entrada.texto ? `El usuario escribió: ${entrada.texto}` : entrada.imagen ? "Interpretá la captura." : "Interpretá el audio." });
-
   const cuerpo = JSON.stringify({
-    systemInstruction: { parts: [{ text: instrucciones(c) }] },
+    systemInstruction: { parts: [{ text: sistema }] },
     contents: [{ role: "user", parts: partes }],
-    generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquemaJson, temperature: 0 },
+    generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquema, temperature: 0 },
   });
   let r: Response | undefined;
   for (const modelo of MODELOS) {
@@ -76,6 +71,35 @@ export async function interpretar(entrada: { audio?: Archivo; imagen?: Archivo; 
   if (!r || r.status === 503 || r.status === 429) throw new GeminiSaturado(`Gemini saturado (${r?.status ?? "timeout"}).`);
   if (!r.ok) throw new Error(`Gemini respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
   const json = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-  const texto = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
-  return esquemaSalidaVoz.parse(JSON.parse(texto));
+  return JSON.parse(json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "");
+}
+
+const datosInline = (a: Archivo) => ({ inline_data: { mime_type: a.tipo, data: a.datos.toString("base64") } });
+
+/** Manda el audio, la captura o el texto a Gemini y devuelve los movimientos que entendió, ya validados en forma. */
+export async function interpretar(entrada: { audio?: Archivo; imagen?: Archivo; texto?: string }, c: Contexto): Promise<SalidaVoz> {
+  const archivo = entrada.audio ?? entrada.imagen;
+  const partes: object[] = archivo ? [datosInline(archivo)] : [];
+  partes.push({ text: entrada.texto ? `El usuario escribió: ${entrada.texto}` : entrada.imagen ? "Interpretá la captura." : "Interpretá el audio." });
+  return esquemaSalidaVoz.parse(await pedir(instrucciones(c), partes, esquemaJson));
+}
+
+const esquemaSaldo = z.object({
+  cuenta: z.string().nullable().describe("Nombre exacto de una de las cuentas, o null si no queda claro."),
+  saldo: z.number().nullable().describe("Saldo disponible en números, sin símbolos. null si no se ve."),
+  moneda: z.enum(["ARS", "USD"]).nullable(),
+});
+export type SaldoLeido = z.infer<typeof esquemaSaldo>;
+const esquemaSaldoJson: Record<string, unknown> = z.toJSONSchema(esquemaSaldo);
+delete esquemaSaldoJson.$schema;
+
+/** Lee de una captura de la pantalla principal de un banco o billetera el saldo disponible y a qué cuenta corresponde. */
+export async function leerSaldo(imagen: Archivo, cuentas: string[]): Promise<SaldoLeido> {
+  const sistema = `Sos el asistente de una app de finanzas personales en Argentina. Te llega una captura de la pantalla principal de una app de banco o billetera (Mercado Pago, Ualá, un banco, etc.).
+Leé el SALDO DISPONIBLE que muestra la cuenta (el número grande: "Disponible", "Dinero disponible" o el saldo de la cuenta). No uses movimientos, inversiones, rendimientos, límites de tarjeta ni deudas.
+Formato argentino: "$ 47.044,50" es 47044.50 (el punto separa miles y la coma los decimales). Devolvé un número, sin símbolos.
+Elegí a cuál de estas cuentas corresponde, con el nombre exacto, o null si ninguna encaja: ${cuentas.join(", ")}.
+Si la captura es de Mercado Pago y hay una cuenta con ese nombre, usala. Moneda: ARS para pesos, USD si el saldo es en dólares.
+Si no se ve un saldo, devolvé saldo en null. No inventes nada.`;
+  return esquemaSaldo.parse(await pedir(sistema, [datosInline(imagen), { text: "Leé el saldo disponible." }], esquemaSaldoJson));
 }

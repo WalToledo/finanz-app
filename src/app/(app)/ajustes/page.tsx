@@ -1,4 +1,4 @@
-import { AddressBook, Bank, Briefcase, ChartPieSlice, DownloadSimple, PushPin, Tag, Target, User, UsersThree } from "@phosphor-icons/react/ssr";
+import { AddressBook, ArrowsClockwise, Bank, Briefcase, ChartPieSlice, DownloadSimple, PushPin, Tag, Target, User, UsersThree } from "@phosphor-icons/react/ssr";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { BotonSalir } from "./boton-salir";
 import { Notificaciones } from "./notificaciones";
@@ -10,6 +10,7 @@ export default function AjustesPage() {
     <div className="space-y-6">
       <h1 className="titulo text-marca">Menú</h1>
       <ListaAgrupada>
+        <FilaLista href="/saldos" icono={<ArrowsClockwise size={22} />} titulo="Actualizar saldos" subtitulo="Decile cuánto tenés ahora en cada cuenta" chevron />
         <FilaLista href="/resumen" icono={<ChartPieSlice size={22} />} titulo="Resumen" subtitulo="El mes, por categoría y los últimos 12" chevron />
         <FilaLista href="/meta" icono={<Target size={22} />} titulo="Meta" subtitulo="Progreso y proyección" chevron />
         <FilaLista href="/freelance" icono={<Briefcase size={22} />} titulo="Freelance" subtitulo="Cobros pendientes y clientes" chevron />

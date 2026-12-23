@@ -62,7 +62,12 @@ function Contenido({ d }: { d: DatosInicio }) {
     <>
       <section aria-label="Tu plata" className="-mt-4 space-y-4">
         <div>
-          <p className="etiqueta">Tu plata</p>
+          <div className="flex items-baseline justify-between">
+            <p className="etiqueta">Tu plata</p>
+            <Link href="/saldos" className="text-[13px] font-medium text-primary">
+              Actualizar
+            </Link>
+          </div>
           <Monto valor={ars?.total ?? "0"} moneda="ARS" tamano="hero" className="mt-1" />
           {usd && (
             <div className="mt-1">
