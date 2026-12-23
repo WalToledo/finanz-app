@@ -150,7 +150,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
           </button>
         </header>
         {transcripcion && <p className="cuerpo text-muted-foreground">“{transcripcion}”</p>}
-        <ul className="space-y-4">
+        <ul className="space-y-2">
           {items.map((it, i) => {
             const r = resumen(it.datos, c);
             return (
@@ -173,7 +173,8 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
                   <X className="size-5" />
                 </button>
               </div>
-              {/* Qué fue: el mismo confirma; otro abre el formulario de ese tipo para completar lo que falte. */}
+              {/* Solo si no está claro qué fue: el mismo confirma; otro abre el formulario de ese tipo. Si no, se cambia tocando la tarjeta. */}
+              {dudaTipo(it) && (
               <div role="group" aria-label="Qué fue" className="-mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
                 {TIPOS_BORRADOR.map((t) => {
                   const actual = it.datos.tipo === t.tipo;
@@ -189,7 +190,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
                       }
                       className={cn(
                         "presionable flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium",
-                        actual ? (dudaTipo(it) ? "border-pendiente text-pendiente" : "border-primary bg-primary text-primary-foreground") : "border-border bg-card",
+                        actual ? "border-pendiente text-pendiente" : "border-border bg-card",
                       )}
                     >
                       <Emoji e={t.emoji} tamano={16} />
@@ -198,6 +199,7 @@ export function CargarConVoz({ c, inicial, hoy }: { c: Catalogos; inicial: Inici
                   );
                 })}
               </div>
+              )}
             </li>
             );
           })}
