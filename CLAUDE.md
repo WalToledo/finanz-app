@@ -13,7 +13,7 @@ Antes de programar, leé:
 ## Stack
 
 - Next.js (App Router) + TypeScript estricto, desplegado en Vercel.
-- Tailwind CSS + shadcn/ui. Íconos: Phosphor (`@phosphor-icons/react`, `/ssr` en Server Components). Emojis: Fluent Emoji con `<Emoji>` (`src/components/emoji.tsx`). Gráficos: Recharts.
+- Tailwind CSS + shadcn/ui. Íconos: Phosphor (`@phosphor-icons/react`, `/ssr` en Server Components). Emojis: Fluent Emoji con `<Emoji>` (`src/components/emoji.tsx`), solo en categorías y estados vacíos; el resto de la interfaz usa Phosphor. Gráficos: Recharts.
 - Postgres en Neon (creado desde Vercel Marketplace). Acceso solo desde el servidor con `pg` + Kysely (`src/lib/db`); tipos generados con kysely-codegen.
 - Auth: Better Auth con Google (`src/lib/auth.ts`), ids uuid, solo entra `ALLOWED_EMAIL`.
 - Validación: zod. Formularios: react-hook-form.

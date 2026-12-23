@@ -90,7 +90,7 @@ function Contenido({ d }: { d: DatosInicio }) {
         <ListaAgrupada>
           {d.mes.length === 0 ? (
             <li>
-              <EstadoVacio texto="Todavía no cargaste nada este mes." accion="Cargar" href="/cargar" />
+              <EstadoVacio emoji="🌱" texto="Todavía no cargaste nada este mes." accion="Cargar" href="/cargar" />
             </li>
           ) : (
             <>
