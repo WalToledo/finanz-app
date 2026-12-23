@@ -6,6 +6,10 @@ import { esquemaSalidaVoz, type SalidaVoz } from "@/lib/borradores";
 export const MAX_AUDIO = 900 * 1024;
 export const MAX_IMAGEN = 900 * 1024;
 const MODELO = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+// Si el principal está saturado (503/429), probamos con el que Google mantiene como "último flash".
+const MODELOS = [MODELO, "gemini-flash-latest"];
+
+export class GeminiSaturado extends Error {}
 
 // Sin "$schema": la API acepta el subconjunto de JSON Schema de la respuesta.
 const esquemaJson: Record<string, unknown> = z.toJSONSchema(esquemaSalidaVoz);
@@ -46,16 +50,23 @@ export async function interpretar(entrada: { audio?: Archivo; imagen?: Archivo; 
   if (archivo) partes.push({ inline_data: { mime_type: archivo.tipo, data: archivo.datos.toString("base64") } });
   partes.push({ text: entrada.texto ? `El usuario escribió: ${entrada.texto}` : entrada.imagen ? "Interpretá la captura." : "Interpretá el audio." });
 
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": clave },
-    signal: AbortSignal.timeout(25_000),
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: instrucciones(c) }] },
-      contents: [{ role: "user", parts: partes }],
-      generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquemaJson, temperature: 0 },
-    }),
+  const cuerpo = JSON.stringify({
+    systemInstruction: { parts: [{ text: instrucciones(c) }] },
+    contents: [{ role: "user", parts: partes }],
+    generationConfig: { responseMimeType: "application/json", responseJsonSchema: esquemaJson, temperature: 0 },
   });
+  let r: Response | undefined;
+  for (const modelo of MODELOS) {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": clave },
+      signal: AbortSignal.timeout(25_000),
+      body: cuerpo,
+    });
+    if (r.status !== 503 && r.status !== 429) break;
+  }
+  if (!r) throw new Error("Sin modelos de Gemini.");
+  if (r.status === 503 || r.status === 429) throw new GeminiSaturado(`Gemini saturado (${r.status}).`);
   if (!r.ok) throw new Error(`Gemini respondió ${r.status}: ${(await r.text()).slice(0, 300)}`);
   const json = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
   const texto = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";

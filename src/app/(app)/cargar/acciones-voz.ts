@@ -6,7 +6,7 @@ import { aError, refrescar, type Resultado } from "@/lib/acciones";
 import { aBorradores, type Borrador } from "@/lib/borradores";
 import { catalogos } from "@/lib/consultas/catalogos";
 import { hoyAR } from "@/lib/fecha";
-import { interpretar, MAX_AUDIO, MAX_IMAGEN, vozDisponible } from "@/lib/gemini";
+import { GeminiSaturado, interpretar, MAX_AUDIO, MAX_IMAGEN, vozDisponible } from "@/lib/gemini";
 import { obtenerUsuario } from "@/lib/sesion";
 import { esquemaMovimiento } from "@/lib/validaciones";
 
@@ -51,6 +51,7 @@ export async function interpretarCarga(form: FormData): Promise<Resultado<{ tran
     return { ok: true, dato: { transcripcion: salida.transcripcion, borradores: aBorradores(salida, c, hoy) } };
   } catch (e) {
     console.error("voz", e);
+    if (e instanceof GeminiSaturado) return { ok: false, error: "Gemini está saturado en este momento. Probá en un rato o escribilo." };
     return { ok: false, error: entrada.imagen ? "No pude leer la captura. Probá con otra o escribilo." : "No pude entenderlo. Probá de nuevo o escribilo." };
   }
 }
