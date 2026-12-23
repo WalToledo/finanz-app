@@ -29,6 +29,7 @@ export function FilaLista({
   href,
   onClick,
   chevron = false,
+  envolver = false,
 }: {
   icono?: React.ReactNode;
   titulo: React.ReactNode;
@@ -37,6 +38,7 @@ export function FilaLista({
   href?: string;
   onClick?: () => void;
   chevron?: boolean;
+  envolver?: boolean;
 }) {
   const contenido = (
     <>
@@ -48,8 +50,8 @@ export function FilaLista({
       {/* El separador arranca después del ícono, como en iOS */}
       <span className="flex min-h-11 min-w-0 flex-1 items-center gap-3 self-stretch border-b border-border py-2.5 pr-4 group-last/fila:border-b-0">
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-medium">{titulo}</span>
-          {subtitulo && <span className="etiqueta block truncate">{subtitulo}</span>}
+          <span className={cn("block text-[15px] font-medium", !envolver && "truncate")}>{titulo}</span>
+          {subtitulo && <span className={cn("etiqueta block", !envolver && "truncate")}>{subtitulo}</span>}
         </span>
         {trailing}
         {chevron && <CaretRight aria-hidden className="size-4 shrink-0 text-muted-foreground/60" />}

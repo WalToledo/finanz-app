@@ -6,7 +6,7 @@ export async function datosFreelance(userId: string) {
     db
       .selectFrom("cobros as co")
       .innerJoin("clientes as cl", "cl.id", "co.cliente_id")
-      .select(["co.id", "co.fecha", "co.trabajo", "co.monto", "co.moneda", "co.estado", "cl.nombre as cliente"])
+      .select(["co.id", "co.fecha", "co.trabajo", "co.nota", "co.monto", "co.moneda", "co.estado", "cl.nombre as cliente"])
       .where("co.user_id", "=", userId)
       // Pendientes todos; cobrados, los últimos (para poder deshacer).
       .where((eb) => eb.or([eb("co.estado", "=", "pendiente"), eb("co.fecha", ">=", sql<string>`current_date - 90`)]))

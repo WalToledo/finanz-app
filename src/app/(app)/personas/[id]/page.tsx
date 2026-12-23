@@ -5,7 +5,9 @@ import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { Monto } from "@/components/monto";
 import { Button } from "@/components/ui/button";
 import { persona } from "@/lib/consultas/personas";
+import { Compartir } from "@/components/compartir";
 import { formatearFecha } from "@/lib/formato";
+import { mensajePersona } from "@/lib/mensajes";
 import { iconoMovimiento } from "@/components/icono-tipo";
 import { NOMBRE_TIPO } from "@/lib/movimientos";
 import { obtenerUsuario } from "@/lib/sesion";
@@ -48,6 +50,7 @@ async function PersonaPage({ params }: PageProps<"/personas/[id]">) {
                     {teDebe ? "Me devolvió" : "Le pagué"}
                   </Link>
                 </Button>
+                <Compartir texto={mensajePersona(p.nombre, s.saldo, s.moneda, p.historial)} />
               </div>
             );
           })
@@ -60,6 +63,7 @@ async function PersonaPage({ params }: PageProps<"/personas/[id]">) {
             key={m.id}
             href={`/movimientos/${m.id}`}
             icono={iconoMovimiento(m)}
+            envolver
             titulo={m.detalle ?? m.categoria ?? NOMBRE_TIPO[m.tipo]}
             subtitulo={`${NOMBRE_TIPO[m.tipo]} · ${formatearFecha(m.fecha)}`}
             trailing={

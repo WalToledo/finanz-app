@@ -8,10 +8,12 @@ import { CampoMonto } from "@/components/campo-monto";
 import { Chip } from "@/components/chip";
 import { FilaLista, ListaAgrupada } from "@/components/lista-agrupada";
 import { Monto } from "@/components/monto";
+import { Compartir } from "@/components/compartir";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import type { DatosFreelance } from "@/lib/consultas/freelance";
 import { formatearFecha, type Moneda } from "@/lib/formato";
+import { mensajeCobro } from "@/lib/mensajes";
 import { aDecimal } from "@/lib/validaciones";
 import { cobrar, crearCobro, descobrar } from "./acciones";
 
@@ -49,7 +51,7 @@ export function Cobros({ d, hoy }: { d: DatosFreelance; hoy: string }) {
               key={c.id}
               icono={<Briefcase size={22} />}
               titulo={c.trabajo}
-              subtitulo={`${c.cliente} · ${formatearFecha(c.fecha)}`}
+              subtitulo={`${c.cliente} · ${formatearFecha(c.fecha)}${c.nota ? ` · ${c.nota}` : ""}`}
               onClick={() => setACobrar(c)}
               trailing={<Monto valor={c.monto} moneda={c.moneda} tono="freelance" tamano="sm" />}
               chevron
@@ -154,8 +156,10 @@ function FormCobrar({
         <p className="etiqueta">
           {cobro.trabajo} · {cobro.cliente}
         </p>
+        {cobro.nota && <p className="cuerpo mt-1 whitespace-pre-wrap">{cobro.nota}</p>}
         <Monto valor={cobro.monto} moneda={cobro.moneda} tono="freelance" tamano="lg" className="mt-1" />
       </div>
+      <Compartir texto={mensajeCobro(cobro)} />
       <section className="space-y-2">
         <h2 className="etiqueta px-1">¿A qué cuenta entró?</h2>
         <div className="flex flex-wrap gap-2">
@@ -190,6 +194,7 @@ function FormNuevo({
 }) {
   const [cliente, setCliente] = useState("");
   const [trabajo, setTrabajo] = useState("");
+  const [nota, setNota] = useState("");
   const [monto, setMonto] = useState("");
   const [moneda, setMoneda] = useState<Moneda>("ARS");
   const [enviando, setEnviando] = useState(false);
@@ -202,6 +207,7 @@ function FormNuevo({
     const r = await crearCobro({
       cliente: existente ? { id: existente.id } : { nombre: cliente.trim() },
       trabajo,
+      nota: nota.trim() || undefined,
       monto: aDecimal(monto),
       moneda,
       fecha: hoy,
@@ -229,6 +235,7 @@ function FormNuevo({
         ))}
       </datalist>
       <input value={trabajo} onChange={(e) => setTrabajo(e.target.value)} placeholder="Qué trabajo fue" maxLength={200} className={claseInput} />
+      <textarea value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Qué acordaron (opcional). Ej: landing + 2 cambios, mitad al entregar" maxLength={1000} rows={3} className="w-full rounded-[var(--radius-boton)] border border-border bg-card px-4 py-3 text-base outline-none focus:border-primary" />
       <Button className="h-12 w-full text-base" disabled={!listo || enviando} onClick={guardar}>
         {enviando ? "Guardando…" : "Guardar"}
       </Button>

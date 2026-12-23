@@ -68,6 +68,7 @@ export function FormularioCarga({
   const categoriasTipo = c.categorias
     .filter((x) => x.tipo === (tipo === "ingreso" ? "ingreso" : "gasto"))
     .map((x) => ({ id: x.id, nombre: x.nombre, icono: x.icono ?? "📦", color: x.color ?? "#6B7280" }));
+  const porQue = ["preste", "debo", "gasto_compartido", "me_devolvieron", "le_pague"].includes(tipo);
   const esFreelance = tipo === "ingreso" && c.categorias.find((x) => x.id === categoriaId)?.nombre === "Freelance";
 
   // Última cuenta usada para este tipo (se lee después de montar: localStorage no existe en el servidor).
@@ -393,7 +394,7 @@ export function FormularioCarga({
       )}
 
       {tipo !== "arqueo" && (
-      <div className="grid grid-cols-[auto_1fr] gap-3">
+      <div className={porQue ? "flex flex-col gap-4" : "grid grid-cols-[auto_1fr] gap-3"}>
         <label className="space-y-1.5">
           <span className="etiqueta block px-1">Fecha</span>
           <input
@@ -404,17 +405,17 @@ export function FormularioCarga({
             className="h-12 rounded-[var(--radius-boton)] border border-border bg-card px-3 text-base outline-none focus:border-primary"
           />
         </label>
-          <label className="space-y-1.5">
-            <span className="etiqueta block px-1">Detalle</span>
-            <input
-              value={detalle}
-              onChange={(e) => setDetalle(e.target.value)}
-              placeholder="Opcional"
-              maxLength={200}
-              enterKeyHint="done"
-              className="h-12 w-full rounded-[var(--radius-boton)] border border-border bg-card px-4 text-base outline-none focus:border-primary"
-            />
-          </label>
+        <label className={porQue ? "order-first block space-y-1.5" : "space-y-1.5"}>
+          <span className="etiqueta block px-1">{porQue ? "Por qué" : "Detalle"}</span>
+          <input
+            value={detalle}
+            onChange={(e) => setDetalle(e.target.value)}
+            placeholder={porQue ? "Ej: entradas del recital" : "Opcional"}
+            maxLength={200}
+            enterKeyHint="done"
+            className="h-12 w-full rounded-[var(--radius-boton)] border border-border bg-card px-4 text-base outline-none focus:border-primary"
+          />
+        </label>
       </div>
       )}
 

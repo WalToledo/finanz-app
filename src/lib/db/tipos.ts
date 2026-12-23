@@ -67,6 +67,7 @@ export interface Cobros {
   moneda: Generated<Moneda>;
   monto: Numeric;
   movimiento_id: string | null;
+  nota: string | null;
   trabajo: string;
   user_id: string;
 }

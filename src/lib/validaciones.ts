@@ -66,6 +66,7 @@ export type Arqueo = z.infer<typeof esquemaArqueo>;
 export const esquemaCobro = z.object({
   cliente: z.union([z.object({ id: id("Elegí un cliente.") }), z.object({ nombre })], "Elegí un cliente."),
   trabajo: z.string().trim().min(1, "Contá qué trabajo fue.").max(200),
+  nota: z.string().trim().max(1000).optional(),
   monto,
   moneda: z.enum(["ARS", "USD"]),
   fecha,
